@@ -24,7 +24,7 @@ This section describes how to specify a custom public endpoint for the Ceph Obje
 - `controllerClassName` - Name of Ingress Controller class. The default value for Pelagia integrated Rockoon is `openstack-ingress-nginx`
 - `annotations` - Extra annotations for the ingress proxy.
 
-### The `tlsConfig` section parameters
+### The *tlsConfig* section parameters
 
 - `tlsSecretRefName` - Secret name with TLS certs in Rook Ceph namespace, for example, `rook-ceph`.
   Allows avoiding exposure of certs directly in `spec`. Must contain the following format:
@@ -67,7 +67,7 @@ This section describes how to specify a custom public endpoint for the Ceph Obje
 - `hostname` - Custom name to override the Ceph Object Storage name for public access. Public RGW endpoint has the
   `https://<hostname>.<publicDomain>` format.
 
-### The `controllerClassName` parameter
+### The *controllerClassName* parameter
 
 `controllClassName` defines the name of the custom Ingress Controller. Pelagia does not support deploying Ingress
 Controllers, so you must deploy the Ingress Controller before configuring the `ingressConfig` section in the
@@ -76,7 +76,7 @@ Controllers, so you must deploy the Ingress Controller before configuring the `i
 For Pelagia integrated with Rockoon, the default Ingress Controller has `openstack-ingress-nginx` class name and Ceph
 uses the Rockoon OpenStack Ingress Controller based on NGINX.
 
-### The `annotations` parameter
+### The *annotations* parameter
 
 `annotations` parameter defines extra annotations for the ingress proxy that are a key-value mapping of strings
 to add or override ingress rule annotations. For details, see
