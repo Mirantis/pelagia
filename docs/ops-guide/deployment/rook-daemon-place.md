@@ -16,7 +16,7 @@ The procedures in this section describe how to specify the placement of
 `rook-ceph-operator`, `rook-discover`, and Ceph CSI pods such as `csi-rbdplugin`, `csi-cephfsplugin`,
 `csi-rbdplugin-provisioner` and `csi-cephfsplugin-provisioner`.
 
-## Specify rook-ceph-operator placement
+## Specify *rook-ceph-operator* placement
 
 Use the following Pelagia Helm chart values to specify `rook-ceph-operator` placement:
 
@@ -78,7 +78,7 @@ kubectl -n rook-ceph get deploy csi-rbdplugin-provisioner -o yaml
 kubectl -n rook-ceph get deploy csi-cephfsplugin-provisioner -o yaml
 ```
 
-## Specify rook-discover placement
+## Specify *rook-discover* placement
 
 Use the following Pelagia Helm chart values to specify `rook-discover` placement:
 
