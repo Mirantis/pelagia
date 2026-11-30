@@ -3552,7 +3552,7 @@
 The default and recommended device identification method is <code>/dev/disk/by-id</code>.
 This format is reliable and unaffected by the disk controller actions, for example, device name shuffling on boot.</p>
 <p>This section explains each method in detail.</p>
-<h2 id="the-by-id-identifier">The <code>by-id</code> identifier<a class="headerlink" href="#the-by-id-identifier" title="Permanent link">#</a></h2>
+<h2 id="the-by-id-identifier">The <em>by-id</em> identifier<a class="headerlink" href="#the-by-id-identifier" title="Permanent link">#</a></h2>
 <p>The storage device <code>/dev/disk/by-id</code> format mostly bases on a disk serial
 number, which is unique for each disk. A <code>by-id</code> symlink is created by the
 <code>udev</code> rules in the following format, where <code>&lt;BusID&gt;</code> is an ID of the bus
@@ -3617,13 +3617,13 @@ format for storage devices specification:</p>
 <span class="w">        </span><span class="nt">replicated</span><span class="p">:</span>
 <span class="w">          </span><span class="nt">size</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3</span>
 </code></pre></div>
-<h2 id="the-name-identifier">The <code>name</code> identifier<a class="headerlink" href="#the-name-identifier" title="Permanent link">#</a></h2>
+<h2 id="the-name-identifier">The <em>name</em> identifier<a class="headerlink" href="#the-name-identifier" title="Permanent link">#</a></h2>
 <p>The storage device <code>name</code> format cannot be considered
 persistent because the sequence in which block devices are added during boot
 is semi-arbitrary. This means that block device names, for example, <code>nvme0n1</code>
 and <code>sdc</code>, are assigned to physical disks during discovery, which may vary
 inconsistently from the previous node state.</p>
-<h2 id="the-by-path-identifier">The <code>by-path</code> identifier<a class="headerlink" href="#the-by-path-identifier" title="Permanent link">#</a></h2>
+<h2 id="the-by-path-identifier">The <em>by-path</em> identifier<a class="headerlink" href="#the-by-path-identifier" title="Permanent link">#</a></h2>
 <p>The storage device <code>by-path</code> format is supported, but we recommend using <code>by-id</code> symlinks instead of <code>by-path</code>
 symlinks due to <code>by-id</code> symlinks directly refer to the disk serial number.</p>
 <p>Therefore, we are highly recommending using storage device <code>by-id</code> symlinks
