@@ -524,6 +524,14 @@ The `cephxClients` parameters contain a list of Ceph clients. Each item represen
   for example, during rotation. Must contain only alphanumeric characters and hyphens, up to 63 characters.
   The `nova`, `cinder`, `glance`, and `manila` roles are reserved for OpenStack services on MOSK-based setups.
   When `clients` is migrated to `cephxClients`, clients with these names obtain the matching role automatically.
+
+    !!! warning
+
+        For each role, Pelagia treats the last client with this role in the `cephxClients` list as the latest one and
+        marks it with the `cephdeployment.lcm.mirantis.com/client-latest` label, regardless of the client creation
+        time. Therefore, always add a new client of the same role to the end of the list, for example, when rotating
+        the client. Do not reorder the clients that share the same role.
+
 - `spec` - Mandatory. Ceph client specification. For details, see the following Rook documentation: [CephClient CRD](https://rook.io/docs/rook/{{ rook_doc_version }}/CRDs/ceph-client-crd/) and [CephClient API specification](https://rook.io/docs/rook/{{ rook_doc_version }}/CRDs/specification/#ceph.rook.io/v1.ClientSpec).
   Must always contain the following fields:
 
@@ -867,6 +875,9 @@ spec:
     ```
 
 - ``rotateOsClients`` - Optional. `CephClient` rotation settings for OpenStack services in MOSK-based setups.
+  Each rotation creates a new `CephClient` with a generated name that consists of the service prefix and a random suffix,
+  for example, `nova_Y5UCvaJlxScd`. To find the current client of a service, use the `cephdeployment.lcm.mirantis.com/client-role`
+  label instead of the client name and select the client with the highest `cephdeployment.lcm.mirantis.com/client-rotation` value.
 
   - ``rotation`` - Mandatory. Counter of the latest requested rotation, from `0` to `32767`. Increment the value to trigger a new rotation.
     The value cannot be decreased.
