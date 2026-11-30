@@ -193,7 +193,6 @@ rgw_keystone_accepted_roles = '_member_, Member, member, swiftoperator'
 rgw_keystone_admin_domain = os-domain
 rgw_keystone_admin_project = os-project
 rgw_keystone_admin_user = auth-user
-rgw_keystone_api_version = 3
 rgw_keystone_implicit_tenants = true
 rgw_keystone_url = https://keystone.openstack.com
 `
@@ -214,7 +213,6 @@ rgw_keystone_accepted_roles = '_member_, Member, member, swiftoperator'
 rgw_keystone_admin_domain = os-domain
 rgw_keystone_admin_project = os-project
 rgw_keystone_admin_user = auth-user
-rgw_keystone_api_version = 3
 rgw_keystone_barbican_domain = os-domain
 rgw_keystone_barbican_project = os-project
 rgw_keystone_barbican_user = auth-user
@@ -224,9 +222,6 @@ rgw_keystone_url = https://keystone.openstack.com
 
 var defaultRuntimeConfig = []configOption{
 	{section: "global", key: "mon_max_pg_per_osd", value: "300"},
-	{section: "global", key: "mon_target_pg_per_osd", value: "100"},
-	{section: "mon", key: "mon_warn_on_insecure_global_id_reclaim", value: "false"},
-	{section: "mon", key: "mon_warn_on_insecure_global_id_reclaim_allowed", value: "false"},
 	{section: "osd", key: "bdev_async_discard_threads", value: "1"},
 	{section: "osd", key: "bdev_enable_discard", value: "true"},
 }
@@ -234,7 +229,6 @@ var defaultRuntimeConfig = []configOption{
 var defaultRgwRuntimeConfig = slices.Insert(defaultRuntimeConfig, 0,
 	[]configOption{
 		{section: "client.rgw.rgw.store.a", key: "rgw_bucket_quota_ttl", value: "30"},
-		{section: "client.rgw.rgw.store.a", key: "rgw_data_log_backing", value: "omap"},
 		{section: "client.rgw.rgw.store.a", key: "rgw_max_attr_name_len", value: "64"},
 		{section: "client.rgw.rgw.store.a", key: "rgw_max_attr_size", value: "1024"},
 		{section: "client.rgw.rgw.store.a", key: "rgw_max_attrs_num_in_req", value: "32"},
@@ -245,19 +239,19 @@ var defaultRgwRuntimeConfig = slices.Insert(defaultRuntimeConfig, 0,
 	}...)
 
 var defaultRgwOpenstackRuntimeConfigNoBarbican = func() []configOption {
-	s := slices.Insert(defaultRgwRuntimeConfig, 2,
+	s := slices.Insert(defaultRgwRuntimeConfig, 1,
 		[]configOption{
 			{section: "client.rgw.rgw.store.a", key: "rgw_enable_usage_log", value: "true"},
 			{section: "client.rgw.rgw.store.a", key: "rgw_enforce_swift_acls", value: "true"},
 			{section: "client.rgw.rgw.store.a", key: "rgw_keystone_admin_password", value: "auth-password", secret: true},
 		}...)
-	s = slices.Insert(s, 8,
+	s = slices.Insert(s, 7,
 		[]configOption{
 			{section: "client.rgw.rgw.store.a", key: "rgw_s3_auth_use_keystone", value: "true"},
 			{section: "client.rgw.rgw.store.a", key: "rgw_swift_account_in_url", value: "true"},
 			{section: "client.rgw.rgw.store.a", key: "rgw_swift_versioning_enabled", value: "true"},
 		}...)
-	s = slices.Insert(s, 13,
+	s = slices.Insert(s, 12,
 		[]configOption{
 			{section: "client.rgw.rgw.store.a", key: "rgw_usage_log_flush_threshold", value: "1024"},
 			{section: "client.rgw.rgw.store.a", key: "rgw_usage_log_tick_interval", value: "30"},
@@ -269,7 +263,7 @@ var defaultRgwOpenstackRuntimeConfigNoBarbican = func() []configOption {
 
 var defaultRgwOpenstackRuntimeConfigBarbican = func() []configOption {
 	s := slices.Clone(defaultRgwOpenstackRuntimeConfigNoBarbican)
-	s = slices.Insert(s, 5, configOption{section: "client.rgw.rgw.store.a", key: "rgw_keystone_barbican_password", value: "auth-password", secret: true})
+	s = slices.Insert(s, 4, configOption{section: "client.rgw.rgw.store.a", key: "rgw_keystone_barbican_password", value: "auth-password", secret: true})
 	return s
 }()
 
@@ -352,10 +346,7 @@ osd_class_dir = /usr/lib64/rados-classes
 			expectedRookConfig: unitinputs.BaseRookConfigOverride.Data["config"],
 			expectedRuntimeConfig: []configOption{
 				{section: "global", key: "mon_max_pg_per_osd", value: "300"},
-				{section: "global", key: "mon_target_pg_per_osd", value: "100"},
 				{section: "mon", key: "mon_max_pg_per_osd", value: "400"},
-				{section: "mon", key: "mon_warn_on_insecure_global_id_reclaim", value: "false"},
-				{section: "mon", key: "mon_warn_on_insecure_global_id_reclaim_allowed", value: "false"},
 				{section: "osd", key: "bdev_async_discard_threads", value: "1"},
 				{section: "osd", key: "bdev_enable_discard", value: "true"},
 				{section: "osd", key: "osd_max_backfills", value: "64"},
@@ -403,11 +394,41 @@ osd_class_dir = /usr/lib64/rados-classes
 [client.rgw.rgw.store.a]
 rgw_dns_name = rook-ceph-rgw-rgw-store.rook-ceph.svc,rgw-store.example.com
 `,
-			expectedRuntimeConfig: slices.Insert(defaultRgwRuntimeConfig, 11, configOption{section: "global", key: "osd_max_backfills", value: "24"}),
+			expectedRuntimeConfig: slices.Insert(defaultRgwRuntimeConfig, 9, configOption{section: "global", key: "osd_max_backfills", value: "24"}),
 			expectedHashConfig: map[string]string{
 				"global":                 unitinputs.BaseRookConfigOverride.Annotations["cephdeployment.lcm.mirantis.com/config-global-hash"],
 				"osd":                    unitinputs.BaseRookConfigOverride.Annotations["cephdeployment.lcm.mirantis.com/config-osd-hash"],
 				"client.rgw.rgw.store.a": "db378cf4854afd80693651393d8ae26487492b991f55e62bfd0564e83f802063",
+			},
+		},
+		{
+			name:               "rook rgw openstack (squid) no barbican config - no override from spec",
+			cephDpl:            &unitinputs.CephDeployMoskWithoutIngress,
+			currentCephVersion: lcmcommon.Squid,
+			openstackSecret:    &unitinputs.OpenstackRgwCredsSecretNoBarbican,
+			expectedRookConfig: `[global]
+cluster_network = 127.0.0.0/16
+public_network = 192.168.0.0/16
+
+[osd]
+osd_class_dir = /usr/lib64/rados-classes
+
+[client.rgw.rgw.store.a]
+rgw_dns_name = rook-ceph-rgw-rgw-store.rook-ceph.svc,rgw-store.openstack.com
+rgw_keystone_accepted_admin_roles = 'admin, service'
+rgw_keystone_accepted_roles = '_member_, Member, member, swiftoperator'
+rgw_keystone_admin_domain = os-domain
+rgw_keystone_admin_project = os-project
+rgw_keystone_admin_user = auth-user
+rgw_keystone_api_version = 3
+rgw_keystone_implicit_tenants = true
+rgw_keystone_url = https://keystone.openstack.com
+`,
+			expectedRuntimeConfig: defaultRgwOpenstackRuntimeConfigNoBarbican,
+			expectedHashConfig: map[string]string{
+				"global":                 unitinputs.BaseRookConfigOverride.Annotations["cephdeployment.lcm.mirantis.com/config-global-hash"],
+				"osd":                    unitinputs.BaseRookConfigOverride.Annotations["cephdeployment.lcm.mirantis.com/config-osd-hash"],
+				"client.rgw.rgw.store.a": "b8b1dae3a4e91d51b4301de7ee816552a4c6d26f4449ba5b88bcea13ed767f9e",
 			},
 		},
 		{
@@ -419,7 +440,7 @@ rgw_dns_name = rook-ceph-rgw-rgw-store.rook-ceph.svc,rgw-store.example.com
 			expectedHashConfig: map[string]string{
 				"global":                 unitinputs.BaseRookConfigOverride.Annotations["cephdeployment.lcm.mirantis.com/config-global-hash"],
 				"osd":                    unitinputs.BaseRookConfigOverride.Annotations["cephdeployment.lcm.mirantis.com/config-osd-hash"],
-				"client.rgw.rgw.store.a": "b8b1dae3a4e91d51b4301de7ee816552a4c6d26f4449ba5b88bcea13ed767f9e",
+				"client.rgw.rgw.store.a": "de0a0c3afc75176371931183dd4458ebe9d406fae7719f74aeb39b5f948a52ca",
 			},
 		},
 		{
@@ -440,19 +461,18 @@ rgw_keystone_accepted_roles = '_member_, Member, member, swiftoperator'
 rgw_keystone_admin_domain = os-domain
 rgw_keystone_admin_project = os-project
 rgw_keystone_admin_user = override-user
-rgw_keystone_api_version = 3
 rgw_keystone_implicit_tenants = true
 rgw_keystone_url = https://keystone.openstack.com
 `,
 			expectedRuntimeConfig: func() []configOption {
 				s := slices.Clone(defaultRgwOpenstackRuntimeConfigNoBarbican)
-				s[12].value = "false"
+				s[11].value = "false"
 				return s
 			}(),
 			expectedHashConfig: map[string]string{
 				"global":                 unitinputs.BaseRookConfigOverride.Annotations["cephdeployment.lcm.mirantis.com/config-global-hash"],
 				"osd":                    unitinputs.BaseRookConfigOverride.Annotations["cephdeployment.lcm.mirantis.com/config-osd-hash"],
-				"client.rgw.rgw.store.a": "7bdde449aa78ac165e83d44039b56cdebcf175b6248147fd0354f23f6d29ed7d",
+				"client.rgw.rgw.store.a": "7804dfd8c8636403f8f5d155ab5ac1dc00f0ba6bd46d6516fdde51cda7fa31d3",
 			},
 		},
 		{
@@ -464,7 +484,7 @@ rgw_keystone_url = https://keystone.openstack.com
 			expectedHashConfig: map[string]string{
 				"global":                 unitinputs.BaseRookConfigOverride.Annotations["cephdeployment.lcm.mirantis.com/config-global-hash"],
 				"osd":                    unitinputs.BaseRookConfigOverride.Annotations["cephdeployment.lcm.mirantis.com/config-osd-hash"],
-				"client.rgw.rgw.store.a": "88daf33b893e468456771723f1102f1f750477dc859c1d34b2e05a9bfc1f10e8",
+				"client.rgw.rgw.store.a": "d94f86446ec7e4278ee6991741b77213a5bc8b959a3161747b62ceb8aead0339",
 			},
 		},
 		{
@@ -494,7 +514,6 @@ rgw_keystone_accepted_roles = '_member_, Member, member, swiftoperator'
 rgw_keystone_admin_domain = os-domain
 rgw_keystone_admin_project = os-project
 rgw_keystone_admin_user = auth-user
-rgw_keystone_api_version = 3
 rgw_keystone_barbican_domain = os-domain
 rgw_keystone_barbican_project = os-project
 rgw_keystone_barbican_user = override-user
@@ -503,15 +522,15 @@ rgw_keystone_url = https://keystone.openstack.com
 `,
 			expectedRuntimeConfig: func() []configOption {
 				s := slices.Clone(defaultRgwOpenstackRuntimeConfigBarbican)
-				s[3].value = "false"
-				s[18].value = "10"
-				s[20].value = "400"
+				s[2].value = "false"
+				s[17].value = "10"
+				s[19].value = "400"
 				return s
 			}(),
 			expectedHashConfig: map[string]string{
 				"global":                 unitinputs.BaseRookConfigOverride.Annotations["cephdeployment.lcm.mirantis.com/config-global-hash"],
 				"osd":                    unitinputs.BaseRookConfigOverride.Annotations["cephdeployment.lcm.mirantis.com/config-osd-hash"],
-				"client.rgw.rgw.store.a": "c7cb73d1e3f0286ae2b218a9463c0d283420bcc815604c30f3458eea4dbd2ca4",
+				"client.rgw.rgw.store.a": "3f6d62863fb26ce3bffd6fa6cb538accf30edd756104de71abfc12a689638b42",
 			},
 		},
 		{
@@ -535,7 +554,6 @@ rgw_keystone_accepted_roles = '_member_, Member, member, swiftoperator'
 rgw_keystone_admin_domain = os-domain
 rgw_keystone_admin_project = os-project
 rgw_keystone_admin_user = auth-user
-rgw_keystone_api_version = 3
 rgw_keystone_implicit_tenants = true
 rgw_keystone_url = https://keystone.openstack.com
 `,
@@ -543,7 +561,7 @@ rgw_keystone_url = https://keystone.openstack.com
 			expectedHashConfig: map[string]string{
 				"global":                 unitinputs.BaseRookConfigOverride.Annotations["cephdeployment.lcm.mirantis.com/config-global-hash"],
 				"osd":                    unitinputs.BaseRookConfigOverride.Annotations["cephdeployment.lcm.mirantis.com/config-osd-hash"],
-				"client.rgw.rgw.store.a": "b2e21dc135b2a1986c992afaf6089ec46a44122b7da1cb3b2ae66774d6c72b16",
+				"client.rgw.rgw.store.a": "5188e16c6cdc8f081e0eb9bdd72cdaa034ef81436c724ac9b9a97d84e2a8b8e9",
 			},
 		},
 		{
@@ -609,7 +627,7 @@ mgr/prometheus/scrape_interval = 100
 custom_key = custom-value
 osd_class_dir = /usr/lib64/rados-classes
 `,
-			expectedRuntimeConfig: slices.Insert(defaultRuntimeConfig, 4,
+			expectedRuntimeConfig: slices.Insert(defaultRuntimeConfig, 1,
 				[]configOption{
 					{section: "osd.12", key: "osd_journal_size", value: "5120"},
 					{section: "osd.14", key: "osd_journal_size", value: "6250"},
@@ -624,10 +642,9 @@ osd_class_dir = /usr/lib64/rados-classes
 			name:               "rook config with rgw sync daemon",
 			cephDpl:            &unitinputs.MultisiteRgwWithSyncDaemon,
 			expectedRookConfig: rookConfigRgwNoOpenstackNoOverride,
-			expectedRuntimeConfig: slices.Insert(defaultRgwRuntimeConfig, 9,
+			expectedRuntimeConfig: slices.Insert(defaultRgwRuntimeConfig, 8,
 				[]configOption{
 					{section: "client.rgw.rgw.store.sync.a", key: "rgw_bucket_quota_ttl", value: "30"},
-					{section: "client.rgw.rgw.store.sync.a", key: "rgw_data_log_backing", value: "omap"},
 					{section: "client.rgw.rgw.store.sync.a", key: "rgw_max_attr_name_len", value: "64"},
 					{section: "client.rgw.rgw.store.sync.a", key: "rgw_max_attr_size", value: "1024"},
 					{section: "client.rgw.rgw.store.sync.a", key: "rgw_max_attrs_num_in_req", value: "32"},
@@ -683,7 +700,7 @@ rgw_dns_name = rook-ceph-rgw-rgw-store.rook-ceph.svc,rgw-store.fromspec.com
 			expectedHashConfig: map[string]string{
 				"global":                 unitinputs.BaseRookConfigOverride.Annotations["cephdeployment.lcm.mirantis.com/config-global-hash"],
 				"osd":                    unitinputs.BaseRookConfigOverride.Annotations["cephdeployment.lcm.mirantis.com/config-osd-hash"],
-				"client.rgw.rgw.store.a": "151040518f8e7f378dec5dc8b42271f0045ef99baed8c185bbd2f29697e0857e",
+				"client.rgw.rgw.store.a": "a32e0c515c51b1e6324e91046fb6e91304dc9d0712b3442eaa721ba074b5e6f7",
 			},
 		},
 	}
@@ -907,7 +924,7 @@ func TestEnsureCephConfig(t *testing.T) {
 						newCM.Annotations[osdUpdatedAnnotation] = "time-7"
 						newCM.Annotations[globalUpdatedAnnotation] = "time-7"
 						newCM.Data["config"] = unitinputs.BaseRookConfigOverride.Data["config"]
-						newCM.Data["runtime"] = "global|mon_max_pg_per_osd = 300\nglobal|mon_target_pg_per_osd = 100\nmon|mon_max_pg_per_osd = 400\nmon|mon_warn_on_insecure_global_id_reclaim = false\nmon|mon_warn_on_insecure_global_id_reclaim_allowed = false\nosd|bdev_async_discard_threads = 1\nosd|bdev_enable_discard = true\nosd|osd_max_backfills = 64\nosd|osd_recovery_max_active = 16\nosd|osd_recovery_op_priority = 3\nosd|osd_recovery_sleep_hdd = 0.000000\n"
+						newCM.Data["runtime"] = "global|mon_max_pg_per_osd = 300\nmon|mon_max_pg_per_osd = 400\nosd|bdev_async_discard_threads = 1\nosd|bdev_enable_discard = true\nosd|osd_max_backfills = 64\nosd|osd_recovery_max_active = 16\nosd|osd_recovery_op_priority = 3\nosd|osd_recovery_sleep_hdd = 0.000000\n"
 						return *newCM
 					}(),
 				}},
@@ -928,7 +945,6 @@ func TestEnsureCephConfig(t *testing.T) {
 			configRuntimeCmds: map[string]bool{
 				"ceph config set client.rgw.rgw.store.a rgw_keystone_admin_password auth-password": false,
 				"ceph config set client.rgw.rgw.store.a rgw_bucket_quota_ttl 30":                   false,
-				"ceph config set client.rgw.rgw.store.a rgw_data_log_backing omap":                 false,
 				"ceph config set client.rgw.rgw.store.a rgw_max_attr_name_len 64":                  false,
 				"ceph config set client.rgw.rgw.store.a rgw_max_attr_size 1024":                    false,
 				"ceph config set client.rgw.rgw.store.a rgw_max_attrs_num_in_req 32":               false,
@@ -961,12 +977,12 @@ func TestEnsureCephConfig(t *testing.T) {
 					func() v1.ConfigMap {
 						newCM := unitinputs.BaseRookConfigOverride.DeepCopy()
 						newCM.Data["config"] = rookConfigRgwOpenstackNoBarbicanNoOverride
-						newCM.Data["runtime"] = "client.rgw.rgw.store.a|rgw_bucket_quota_ttl = 30\nclient.rgw.rgw.store.a|rgw_data_log_backing = omap\nclient.rgw.rgw.store.a|rgw_enable_usage_log = true\nclient.rgw.rgw.store.a|rgw_enforce_swift_acls = true\nclient.rgw.rgw.store.a|rgw_keystone_admin_password = *\nclient.rgw.rgw.store.a|rgw_max_attr_name_len = 64\nclient.rgw.rgw.store.a|rgw_max_attr_size = 1024\nclient.rgw.rgw.store.a|rgw_max_attrs_num_in_req = 32\nclient.rgw.rgw.store.a|rgw_s3_auth_use_keystone = true\nclient.rgw.rgw.store.a|rgw_swift_account_in_url = true\nclient.rgw.rgw.store.a|rgw_swift_versioning_enabled = true\nclient.rgw.rgw.store.a|rgw_thread_pool_size = 256\nclient.rgw.rgw.store.a|rgw_trust_forwarded_https = true\nclient.rgw.rgw.store.a|rgw_usage_log_flush_threshold = 1024\nclient.rgw.rgw.store.a|rgw_usage_log_tick_interval = 30\nclient.rgw.rgw.store.a|rgw_usage_max_shards = 32\nclient.rgw.rgw.store.a|rgw_usage_max_user_shards = 1\nclient.rgw.rgw.store.a|rgw_user_quota_bucket_sync_interval = 30\nclient.rgw.rgw.store.a|rgw_user_quota_sync_interval = 30\nglobal|mon_max_pg_per_osd = 300\nglobal|mon_target_pg_per_osd = 100\nmon|mon_warn_on_insecure_global_id_reclaim = false\nmon|mon_warn_on_insecure_global_id_reclaim_allowed = false\nosd|bdev_async_discard_threads = 1\nosd|bdev_enable_discard = true\n"
+						newCM.Data["runtime"] = "client.rgw.rgw.store.a|rgw_bucket_quota_ttl = 30\nclient.rgw.rgw.store.a|rgw_enable_usage_log = true\nclient.rgw.rgw.store.a|rgw_enforce_swift_acls = true\nclient.rgw.rgw.store.a|rgw_keystone_admin_password = *\nclient.rgw.rgw.store.a|rgw_max_attr_name_len = 64\nclient.rgw.rgw.store.a|rgw_max_attr_size = 1024\nclient.rgw.rgw.store.a|rgw_max_attrs_num_in_req = 32\nclient.rgw.rgw.store.a|rgw_s3_auth_use_keystone = true\nclient.rgw.rgw.store.a|rgw_swift_account_in_url = true\nclient.rgw.rgw.store.a|rgw_swift_versioning_enabled = true\nclient.rgw.rgw.store.a|rgw_thread_pool_size = 256\nclient.rgw.rgw.store.a|rgw_trust_forwarded_https = true\nclient.rgw.rgw.store.a|rgw_usage_log_flush_threshold = 1024\nclient.rgw.rgw.store.a|rgw_usage_log_tick_interval = 30\nclient.rgw.rgw.store.a|rgw_usage_max_shards = 32\nclient.rgw.rgw.store.a|rgw_usage_max_user_shards = 1\nclient.rgw.rgw.store.a|rgw_user_quota_bucket_sync_interval = 30\nclient.rgw.rgw.store.a|rgw_user_quota_sync_interval = 30\nglobal|mon_max_pg_per_osd = 300\nosd|bdev_async_discard_threads = 1\nosd|bdev_enable_discard = true\n"
 						newCM.Annotations[cephConfigMapUpdateTimestampLabel] = "time-9"
 						newCM.Annotations[osdUpdatedAnnotation] = "time-7"
 						newCM.Annotations[globalUpdatedAnnotation] = "time-8"
 						newCM.Annotations["cephdeployment.lcm.mirantis.com/config-client.rgw.rgw.store.a-updated"] = "time-9"
-						newCM.Annotations["cephdeployment.lcm.mirantis.com/config-client.rgw.rgw.store.a-hash"] = "b8b1dae3a4e91d51b4301de7ee816552a4c6d26f4449ba5b88bcea13ed767f9e"
+						newCM.Annotations["cephdeployment.lcm.mirantis.com/config-client.rgw.rgw.store.a-hash"] = "de0a0c3afc75176371931183dd4458ebe9d406fae7719f74aeb39b5f948a52ca"
 						return *newCM
 					}(),
 				}},
@@ -1011,12 +1027,12 @@ func TestEnsureCephConfig(t *testing.T) {
 					func() v1.ConfigMap {
 						newCM := unitinputs.BaseRookConfigOverride.DeepCopy()
 						newCM.Data["config"] = rookConfigRgwOpenstackNoBarbicanNoOverride
-						newCM.Data["runtime"] = "client.rgw.rgw.store.a|rgw_bucket_quota_ttl = 30\nclient.rgw.rgw.store.a|rgw_data_log_backing = omap\nclient.rgw.rgw.store.a|rgw_enable_usage_log = true\nclient.rgw.rgw.store.a|rgw_enforce_swift_acls = true\nclient.rgw.rgw.store.a|rgw_keystone_admin_password = *\nclient.rgw.rgw.store.a|rgw_max_attr_name_len = 64\nclient.rgw.rgw.store.a|rgw_max_attr_size = 1024\nclient.rgw.rgw.store.a|rgw_max_attrs_num_in_req = 32\nclient.rgw.rgw.store.a|rgw_s3_auth_use_keystone = true\nclient.rgw.rgw.store.a|rgw_swift_account_in_url = true\nclient.rgw.rgw.store.a|rgw_swift_versioning_enabled = true\nclient.rgw.rgw.store.a|rgw_thread_pool_size = 256\nclient.rgw.rgw.store.a|rgw_trust_forwarded_https = true\nclient.rgw.rgw.store.a|rgw_usage_log_flush_threshold = 1024\nclient.rgw.rgw.store.a|rgw_usage_log_tick_interval = 30\nclient.rgw.rgw.store.a|rgw_usage_max_shards = 32\nclient.rgw.rgw.store.a|rgw_usage_max_user_shards = 1\nclient.rgw.rgw.store.a|rgw_user_quota_bucket_sync_interval = 30\nclient.rgw.rgw.store.a|rgw_user_quota_sync_interval = 30\nglobal|mon_max_pg_per_osd = 300\nglobal|mon_target_pg_per_osd = 100\nmon|mon_warn_on_insecure_global_id_reclaim = false\nmon|mon_warn_on_insecure_global_id_reclaim_allowed = false\nosd|bdev_async_discard_threads = 1\nosd|bdev_enable_discard = true\n"
+						newCM.Data["runtime"] = "client.rgw.rgw.store.a|rgw_bucket_quota_ttl = 30\nclient.rgw.rgw.store.a|rgw_enable_usage_log = true\nclient.rgw.rgw.store.a|rgw_enforce_swift_acls = true\nclient.rgw.rgw.store.a|rgw_keystone_admin_password = *\nclient.rgw.rgw.store.a|rgw_max_attr_name_len = 64\nclient.rgw.rgw.store.a|rgw_max_attr_size = 1024\nclient.rgw.rgw.store.a|rgw_max_attrs_num_in_req = 32\nclient.rgw.rgw.store.a|rgw_s3_auth_use_keystone = true\nclient.rgw.rgw.store.a|rgw_swift_account_in_url = true\nclient.rgw.rgw.store.a|rgw_swift_versioning_enabled = true\nclient.rgw.rgw.store.a|rgw_thread_pool_size = 256\nclient.rgw.rgw.store.a|rgw_trust_forwarded_https = true\nclient.rgw.rgw.store.a|rgw_usage_log_flush_threshold = 1024\nclient.rgw.rgw.store.a|rgw_usage_log_tick_interval = 30\nclient.rgw.rgw.store.a|rgw_usage_max_shards = 32\nclient.rgw.rgw.store.a|rgw_usage_max_user_shards = 1\nclient.rgw.rgw.store.a|rgw_user_quota_bucket_sync_interval = 30\nclient.rgw.rgw.store.a|rgw_user_quota_sync_interval = 30\nglobal|mon_max_pg_per_osd = 300\nosd|bdev_async_discard_threads = 1\nosd|bdev_enable_discard = true\n"
 						newCM.Annotations[cephConfigMapUpdateTimestampLabel] = "time-10"
 						newCM.Annotations[osdUpdatedAnnotation] = "time-7"
 						newCM.Annotations[globalUpdatedAnnotation] = "time-8"
 						newCM.Annotations["cephdeployment.lcm.mirantis.com/config-client.rgw.rgw.store.a-updated"] = "time-10"
-						newCM.Annotations["cephdeployment.lcm.mirantis.com/config-client.rgw.rgw.store.a-hash"] = "ddc515ea217b41b7cda84c1121d8501d9a4139771ac8684d312ce1b31f2a6379"
+						newCM.Annotations["cephdeployment.lcm.mirantis.com/config-client.rgw.rgw.store.a-hash"] = "c5e554607e2315067e4507e810522cdceb93903fdbd4c138481c7a1198e099bc"
 						return *newCM
 					}(),
 				}},
@@ -1028,7 +1044,7 @@ func TestEnsureCephConfig(t *testing.T) {
 			rookCm: func() *v1.ConfigMap {
 				newCM := unitinputs.BaseRookConfigOverride.DeepCopy()
 				newCM.Data["config"] = rookConfigRgwOpenstackNoBarbicanNoOverride
-				newCM.Data["runtime"] = "client.rgw.rgw.store.a|rgw_bucket_quota_ttl = 30\nclient.rgw.rgw.store.a|rgw_data_log_backing = omap\nclient.rgw.rgw.store.a|rgw_enable_usage_log = true\nclient.rgw.rgw.store.a|rgw_enforce_swift_acls = true\nclient.rgw.rgw.store.a|rgw_keystone_admin_password = *\nclient.rgw.rgw.store.a|rgw_max_attr_name_len = 64\nclient.rgw.rgw.store.a|rgw_max_attr_size = 1024\nclient.rgw.rgw.store.a|rgw_max_attrs_num_in_req = 32\nclient.rgw.rgw.store.a|rgw_s3_auth_use_keystone = true\nclient.rgw.rgw.store.a|rgw_swift_account_in_url = true\nclient.rgw.rgw.store.a|rgw_swift_versioning_enabled = true\nclient.rgw.rgw.store.a|rgw_thread_pool_size = 256\nclient.rgw.rgw.store.a|rgw_trust_forwarded_https = true\nclient.rgw.rgw.store.a|rgw_usage_log_flush_threshold = 1024\nclient.rgw.rgw.store.a|rgw_usage_log_tick_interval = 30\nclient.rgw.rgw.store.a|rgw_usage_max_shards = 32\nclient.rgw.rgw.store.a|rgw_usage_max_user_shards = 1\nclient.rgw.rgw.store.a|rgw_user_quota_bucket_sync_interval = 30\nclient.rgw.rgw.store.a|rgw_user_quota_sync_interval = 30\nglobal|mon_max_pg_per_osd = 300\nglobal|mon_target_pg_per_osd = 100\nmon|mon_warn_on_insecure_global_id_reclaim = false\nmon|mon_warn_on_insecure_global_id_reclaim_allowed = false\nosd|bdev_async_discard_threads = 1\nosd|bdev_enable_discard = true\n"
+				newCM.Data["runtime"] = "client.rgw.rgw.store.a|rgw_bucket_quota_ttl = 30\nclient.rgw.rgw.store.a|rgw_enable_usage_log = true\nclient.rgw.rgw.store.a|rgw_enforce_swift_acls = true\nclient.rgw.rgw.store.a|rgw_keystone_admin_password = *\nclient.rgw.rgw.store.a|rgw_max_attr_name_len = 64\nclient.rgw.rgw.store.a|rgw_max_attr_size = 1024\nclient.rgw.rgw.store.a|rgw_max_attrs_num_in_req = 32\nclient.rgw.rgw.store.a|rgw_s3_auth_use_keystone = true\nclient.rgw.rgw.store.a|rgw_swift_account_in_url = true\nclient.rgw.rgw.store.a|rgw_swift_versioning_enabled = true\nclient.rgw.rgw.store.a|rgw_thread_pool_size = 256\nclient.rgw.rgw.store.a|rgw_trust_forwarded_https = true\nclient.rgw.rgw.store.a|rgw_usage_log_flush_threshold = 1024\nclient.rgw.rgw.store.a|rgw_usage_log_tick_interval = 30\nclient.rgw.rgw.store.a|rgw_usage_max_shards = 32\nclient.rgw.rgw.store.a|rgw_usage_max_user_shards = 1\nclient.rgw.rgw.store.a|rgw_user_quota_bucket_sync_interval = 30\nclient.rgw.rgw.store.a|rgw_user_quota_sync_interval = 30\nglobal|mon_max_pg_per_osd = 300\nosd|bdev_async_discard_threads = 1\nosd|bdev_enable_discard = true\n"
 				newCM.Annotations[cephConfigMapUpdateTimestampLabel] = "time-10"
 				newCM.Annotations[osdUpdatedAnnotation] = "time-7"
 				newCM.Annotations[globalUpdatedAnnotation] = "time-8"
@@ -1040,7 +1056,6 @@ func TestEnsureCephConfig(t *testing.T) {
 			configRuntimeCmds: map[string]bool{
 				"ceph config rm client.rgw.rgw.store.a rgw_keystone_admin_password":         false,
 				"ceph config rm client.rgw.rgw.store.a rgw_bucket_quota_ttl":                false,
-				"ceph config rm client.rgw.rgw.store.a rgw_data_log_backing":                false,
 				"ceph config rm client.rgw.rgw.store.a rgw_max_attr_name_len":               false,
 				"ceph config rm client.rgw.rgw.store.a rgw_max_attr_size":                   false,
 				"ceph config rm client.rgw.rgw.store.a rgw_max_attrs_num_in_req":            false,
@@ -1126,7 +1141,7 @@ func TestEnsureCephConfig(t *testing.T) {
 					func() v1.ConfigMap {
 						newCM := unitinputs.BaseRookConfigOverride.DeepCopy()
 						newCM.Data["config"] = "[global]\ncluster_network = 127.0.0.0/16\npublic_network = 192.168.0.0/16\n\n[osd]\nosd_class_dir = /usr/lib64/rados-classes\n\n[mds]\nmds_cache_memory_limit = 10G\n"
-						newCM.Data["runtime"] = "global|mon_max_pg_per_osd = 300\nglobal|mon_target_pg_per_osd = 100\nmds.testfs2|mds_cache_memory_limit = 6G\nmds.testfs|mds_cache_memory_limit = 5G\nmon|mon_warn_on_insecure_global_id_reclaim = false\nmon|mon_warn_on_insecure_global_id_reclaim_allowed = false\nosd|bdev_async_discard_threads = 1\nosd|bdev_enable_discard = true\n"
+						newCM.Data["runtime"] = "global|mon_max_pg_per_osd = 300\nmds.testfs2|mds_cache_memory_limit = 6G\nmds.testfs|mds_cache_memory_limit = 5G\nosd|bdev_async_discard_threads = 1\nosd|bdev_enable_discard = true\n"
 						newCM.Annotations[cephConfigMapUpdateTimestampLabel] = "time-12"
 						newCM.Annotations[osdUpdatedAnnotation] = "time-7"
 						newCM.Annotations[globalUpdatedAnnotation] = "time-11"
@@ -1144,7 +1159,7 @@ func TestEnsureCephConfig(t *testing.T) {
 			rookCm: func() *v1.ConfigMap {
 				newCM := unitinputs.BaseRookConfigOverride.DeepCopy()
 				newCM.Data["config"] = "[global]\ncluster_network = 127.0.0.0/16\npublic_network = 192.168.0.0/16\n\n[osd]\nosd_class_dir = /usr/lib64/rados-classes\n\n[mds]\nmds_cache_memory_limit = 10G\n"
-				newCM.Data["runtime"] = "global|mon_max_pg_per_osd = 300\nglobal|mon_target_pg_per_osd = 100\nmds.testfs2|mds_cache_memory_limit = 6G\nmds.testfs|mds_cache_memory_limit = 5G\nmon|mon_warn_on_insecure_global_id_reclaim = false\nmon|mon_warn_on_insecure_global_id_reclaim_allowed = false\nosd|bdev_async_discard_threads = 1\nosd|bdev_enable_discard = true\n"
+				newCM.Data["runtime"] = "global|mon_max_pg_per_osd = 300\nmds.testfs2|mds_cache_memory_limit = 6G\nmds.testfs|mds_cache_memory_limit = 5G\nosd|bdev_async_discard_threads = 1\nosd|bdev_enable_discard = true\n"
 				newCM.Annotations[cephConfigMapUpdateTimestampLabel] = "time-12"
 				newCM.Annotations[osdUpdatedAnnotation] = "time-7"
 				newCM.Annotations[globalUpdatedAnnotation] = "time-11"

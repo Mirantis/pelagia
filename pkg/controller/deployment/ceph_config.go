@@ -53,8 +53,7 @@ var defaultConfigFileOptions = []configOption{
 
 func defaultRgwKeystoneConfigFileOptions(rgwSectionName string, keystoneSecret map[string]string) []configOption {
 	return []configOption{
-		// TODO: to be removed, not needed anymore, v3 used by default
-		{key: "rgw_keystone_api_version", value: "3", section: rgwSectionName, static: true},
+		{key: "rgw_keystone_api_version", value: "3", section: rgwSectionName, static: true, availableTo: lcmcommon.Squid},
 		{key: "rgw_keystone_url", value: keystoneSecret["auth_url"], section: rgwSectionName},
 		{key: "rgw_keystone_admin_user", value: keystoneSecret["username"], section: rgwSectionName},
 		{key: "rgw_keystone_admin_domain", value: keystoneSecret["project_domain_name"], section: rgwSectionName},
@@ -81,16 +80,7 @@ func defaultRgwOpenstackConfigFileOptions(rgwSectionName string) []configOption 
 }
 
 var defaultRuntimeOptions = []configOption{
-	// TODO: to be removed, already default
-	{key: "mon_target_pg_per_osd", value: "100", section: "global"},
 	{key: "mon_max_pg_per_osd", value: "300", section: "global"},
-	// Disable insecure global_id warning due to
-	// https://mirantis.jira.com/browse/PRODX-16964
-	// TODO: to be removed, not needed anymore, mostly was used to avoid CVE-2021-20288
-	// which is already fixed for Squid and Tentacle
-	// So avoid unneeded insecure option
-	{key: "mon_warn_on_insecure_global_id_reclaim", value: "false", section: "mon"},
-	{key: "mon_warn_on_insecure_global_id_reclaim_allowed", value: "false", section: "mon"},
 	// discard is not enabled by default in Rook: https://github.com/rook/rook/issues/6964
 	// which may lead to high fragmentation rate and slow performance on long-live osds
 	{key: "bdev_enable_discard", value: "true", section: "osd"},
@@ -99,8 +89,6 @@ var defaultRuntimeOptions = []configOption{
 
 func defaultRgwRuntimeOptions(rgwSectionName string) []configOption {
 	return []configOption{
-		// TODO: to be removed, not needed anymore
-		{key: "rgw_data_log_backing", value: "omap", section: rgwSectionName},
 		{key: "rgw_max_attr_name_len", value: "64", section: rgwSectionName},
 		{key: "rgw_max_attrs_num_in_req", value: "32", section: rgwSectionName},
 		{key: "rgw_max_attr_size", value: "1024", section: rgwSectionName},

@@ -141,6 +141,6 @@ public_network = 192.168.0.0/16
 [osd]
 osd_class_dir = /usr/lib64/rados-classes
 `,
-		"runtime": "global|mon_max_pg_per_osd = 300\nglobal|mon_target_pg_per_osd = 100\nmon|mon_warn_on_insecure_global_id_reclaim = false\nmon|mon_warn_on_insecure_global_id_reclaim_allowed = false\nosd|bdev_async_discard_threads = 1\nosd|bdev_enable_discard = true\n",
+		"runtime": "global|mon_max_pg_per_osd = 300\nosd|bdev_async_discard_threads = 1\nosd|bdev_enable_discard = true\n",
 	},
 }
