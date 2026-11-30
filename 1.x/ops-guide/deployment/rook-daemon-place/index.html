@@ -3413,7 +3413,7 @@ extra values to Pelagia Helm chart release.</p>
 <p>The procedures in this section describe how to specify the placement of
 <code>rook-ceph-operator</code>, <code>rook-discover</code>, and Ceph CSI pods such as <code>csi-rbdplugin</code>, <code>csi-cephfsplugin</code>,
 <code>csi-rbdplugin-provisioner</code> and <code>csi-cephfsplugin-provisioner</code>.</p>
-<h2 id="specify-rook-ceph-operator-placement">Specify rook-ceph-operator placement<a class="headerlink" href="#specify-rook-ceph-operator-placement" title="Permanent link">#</a></h2>
+<h2 id="specify-rook-ceph-operator-placement">Specify <em>rook-ceph-operator</em> placement<a class="headerlink" href="#specify-rook-ceph-operator-placement" title="Permanent link">#</a></h2>
 <p>Use the following Pelagia Helm chart values to specify <code>rook-ceph-operator</code> placement:</p>
 <ul>
 <li><code>rookConfig.rookOperatorPlacement.affinity</code> is a key-value mapping that contains
@@ -3466,7 +3466,7 @@ kubectl<span class="w"> </span>-n<span class="w"> </span>rook-ceph<span class="w
 kubectl<span class="w"> </span>-n<span class="w"> </span>rook-ceph<span class="w"> </span>get<span class="w"> </span>deploy<span class="w"> </span>csi-rbdplugin-provisioner<span class="w"> </span>-o<span class="w"> </span>yaml
 kubectl<span class="w"> </span>-n<span class="w"> </span>rook-ceph<span class="w"> </span>get<span class="w"> </span>deploy<span class="w"> </span>csi-cephfsplugin-provisioner<span class="w"> </span>-o<span class="w"> </span>yaml
 </code></pre></div></p>
-<h2 id="specify-rook-discover-placement">Specify rook-discover placement<a class="headerlink" href="#specify-rook-discover-placement" title="Permanent link">#</a></h2>
+<h2 id="specify-rook-discover-placement">Specify <em>rook-discover</em> placement<a class="headerlink" href="#specify-rook-discover-placement" title="Permanent link">#</a></h2>
 <p>Use the following Pelagia Helm chart values to specify <code>rook-discover</code> placement:</p>
 <ul>
 <li><code>rookConfig.rookDiscoverPlacement.nodeAffinity</code> is a valid Kubernetes label selector expression. Default is
