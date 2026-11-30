@@ -3549,7 +3549,7 @@ extra values to Pelagia Helm chart release.</p>
 </ul>
 <p>Where <code>&lt;rookNamespace&gt;</code> is the Rook namespace. For example, in the default <code>rook-ceph</code>
 namespace, the CephFS CSI controller plugin is named <code>rook-ceph.cephfs.csi.ceph.com-ctrlplugin</code>.</p>
-<h2 id="specify-rook-ceph-operator-placement">Specify rook-ceph-operator placement<a class="headerlink" href="#specify-rook-ceph-operator-placement" title="Permanent link">#</a></h2>
+<h2 id="specify-rook-ceph-operator-placement">Specify <em>rook-ceph-operator</em> placement<a class="headerlink" href="#specify-rook-ceph-operator-placement" title="Permanent link">#</a></h2>
 <p>Use the following Pelagia Helm chart values to specify <code>rook-ceph-operator</code> placement:</p>
 <ul>
 <li><code>rook.rookConfig.rookOperatorPlacement.affinity</code> is a key-value mapping that contains
@@ -3603,7 +3603,7 @@ kubectl<span class="w"> </span>-n<span class="w"> </span>&lt;rookNamespace&gt;<s
 kubectl<span class="w"> </span>-n<span class="w"> </span>&lt;rookNamespace&gt;<span class="w"> </span>get<span class="w"> </span>deploy<span class="w"> </span>&lt;rookNamespace&gt;.rbd.csi.ceph.com-ctrlplugin<span class="w"> </span>-o<span class="w"> </span>yaml
 kubectl<span class="w"> </span>-n<span class="w"> </span>&lt;rookNamespace&gt;<span class="w"> </span>get<span class="w"> </span>deploy<span class="w"> </span>&lt;rookNamespace&gt;.cephfs.csi.ceph.com-ctrlplugin<span class="w"> </span>-o<span class="w"> </span>yaml
 </code></pre></div></p>
-<h2 id="specify-rook-discover-placement">Specify rook-discover placement<a class="headerlink" href="#specify-rook-discover-placement" title="Permanent link">#</a></h2>
+<h2 id="specify-rook-discover-placement">Specify <em>rook-discover</em> placement<a class="headerlink" href="#specify-rook-discover-placement" title="Permanent link">#</a></h2>
 <p>Use the following Pelagia Helm chart values to specify <code>rook-discover</code> placement:</p>
 <ul>
 <li><code>rook.rookConfig.rookDiscoverPlacement.nodeAffinity</code> is a valid Kubernetes label selector expression. Default is
