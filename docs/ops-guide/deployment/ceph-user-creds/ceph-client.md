@@ -156,6 +156,14 @@ For all supported parameters of Ceph clients, refer to [CephxClients parameters]
 
 ## Manage the default OpenStack clients using the *CephDeployment* spec
 
+Pelagia generates names for the default OpenStack clients using the service
+prefix and a random suffix, for example, `nova_Y5UCvaJlxScd`. Clients created
+in Pelagia 2.x keep their static names, for example, `nova` or `cinder`, until
+the first rotation, after which Pelagia replaces them with clients that have
+generated names. Therefore, to find the client of a
+particular service, use the `cephdeployment.lcm.mirantis.com/client-role` label
+instead of the client name.
+
 To take full control of the `CephClient` resources that Pelagia creates
 automatically, define them in the `CephDeployment` spec. The following example
 illustrates how to manage the default `CephClient` for the OpenStack Nova service.
@@ -274,5 +282,5 @@ but not the `cephdeployment.lcm.mirantis.com/client-rotation` label.
     `spec.extraOpts.rotateOsClients` applies only to the OpenStack clients that
     Pelagia creates by default. A client defined in the `CephDeployment` spec is
     no longer managed as a default client. To rotate it, add a new item with the
-    same `role` to `spec.cephxClients`. For details, see
+    same `role` to the end of the `spec.cephxClients` list. For details, see
     [ExtraOpts parameters](../../../custom-resources/cephdeployment.md#cephdeployment-extraopts-parameters).
