@@ -20,13 +20,13 @@ jobs:
       HELM_REPO: "pelagia"
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
           fetch-depth: 0
           fetch-tags: true
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: "3.12"
 
@@ -65,7 +65,7 @@ jobs:
           # DOCKER_CONFIG_PATH: ${{ github.workspace }}/.docker/config.json
 
       - name: Upload airgap bundle
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
         with:
           name: airgap-bundle-${{ github.ref_name }}
           path: ${{ github.workspace }}/airgap-bundle-ceph.tar.gz
