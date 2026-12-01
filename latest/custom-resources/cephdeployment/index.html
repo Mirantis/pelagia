@@ -4318,10 +4318,19 @@ permission on the mount point of persistent volumes based on any
 <h3 id="cephxclients-parameters">CephxClients parameters<a class="headerlink" href="#cephxclients-parameters" title="Permanent link">#</a></h3>
 <p>The <code>cephxClients</code> parameters contain a list of Ceph clients. Each item represents the Rook <code>CephClient</code> specification (<code>ClientSpec</code>) and an optional role assigned to the client for an application:</p>
 <ul>
-<li><code>role</code> - Optional. Application role assigned to the client. Pelagia uses it to find all clients of one application,
+<li>
+<p><code>role</code> - Optional. Application role assigned to the client. Pelagia uses it to find all clients of one application,
   for example, during rotation. Must contain only alphanumeric characters and hyphens, up to 63 characters.
   The <code>nova</code>, <code>cinder</code>, <code>glance</code>, and <code>manila</code> roles are reserved for OpenStack services on MOSK-based setups.
-  When <code>clients</code> is migrated to <code>cephxClients</code>, clients with these names obtain the matching role automatically.</li>
+  When <code>clients</code> is migrated to <code>cephxClients</code>, clients with these names obtain the matching role automatically.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>For each role, Pelagia treats the last client with this role in the <code>cephxClients</code> list as the latest one and
+marks it with the <code>cephdeployment.lcm.mirantis.com/client-latest</code> label, regardless of the client creation
+time. Therefore, always add a new client of the same role to the end of the list, for example, when rotating
+the client. Do not reorder the clients that share the same role.</p>
+</div>
+</li>
 <li>
 <p><code>spec</code> - Mandatory. Ceph client specification. For details, see the following Rook documentation: <a href="https://rook.io/docs/rook/v1.20/CRDs/ceph-client-crd/">CephClient CRD</a> and <a href="https://rook.io/docs/rook/v1.20/CRDs/specification/#ceph.rook.io/v1.ClientSpec">CephClient API specification</a>.
   Must always contain the following fields:</p>
@@ -4698,7 +4707,10 @@ of all Ceph daemons except Ceph OSD.</p>
 </code></pre></div>
 </li>
 <li>
-<p><code>rotateOsClients</code> - Optional. <code>CephClient</code> rotation settings for OpenStack services in MOSK-based setups.</p>
+<p><code>rotateOsClients</code> - Optional. <code>CephClient</code> rotation settings for OpenStack services in MOSK-based setups.
+  Each rotation creates a new <code>CephClient</code> with a generated name that consists of the service prefix and a random suffix,
+  for example, <code>nova_Y5UCvaJlxScd</code>. To find the current client of a service, use the <code>cephdeployment.lcm.mirantis.com/client-role</code>
+  label instead of the client name and select the client with the highest <code>cephdeployment.lcm.mirantis.com/client-rotation</code> value.</p>
 </li>
 <li>
 <p><code>rotation</code> - Mandatory. Counter of the latest requested rotation, from <code>0</code> to <code>32767</code>. Increment the value to trigger a new rotation.

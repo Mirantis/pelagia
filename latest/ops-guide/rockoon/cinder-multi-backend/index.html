@@ -3522,10 +3522,31 @@ to configure Cinder multiple backends in Rockoon OpenStack.</p>
 </code></pre></div></p>
 </li>
 <li>
-<p>Verify that the added Ceph pools are accessible from the Cinder service.
-   For example:
-   <div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>-n<span class="w"> </span>openstack<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-it<span class="w"> </span>cinder-volume-0<span class="w"> </span>--<span class="w"> </span>rbd<span class="w"> </span>ls<span class="w"> </span>-p<span class="w"> </span>volumes-backend-1-hdd<span class="w"> </span>-n<span class="w"> </span>client.cinder
-kubectl<span class="w"> </span>-n<span class="w"> </span>openstack<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-it<span class="w"> </span>cinder-volume-0<span class="w"> </span>--<span class="w"> </span>rbd<span class="w"> </span>ls<span class="w"> </span>-p<span class="w"> </span>volumes-backend-2-hdd<span class="w"> </span>-n<span class="w"> </span>client.cinder
+<p>Obtain the name of the current Ceph client for the Cinder service:
+   <div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>-n<span class="w"> </span>rook-ceph<span class="w"> </span>get<span class="w"> </span>cephclient<span class="w"> </span>-l<span class="w"> </span>cephdeployment.lcm.mirantis.com/client-role<span class="o">=</span>cinder<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-o<span class="w"> </span>custom-columns<span class="o">=</span><span class="s1">'NAME:.metadata.name,CLIENT:.spec.name,ROTATION:.metadata.labels.cephdeployment\.lcm\.mirantis\.com/client-rotation,LATEST:.metadata.labels.cephdeployment\.lcm\.mirantis\.com/client-latest'</span>
+</code></pre></div></p>
+<p>Example output:
+ <div class="highlight"><pre><span></span><code>NAME<span class="w">                  </span>CLIENT<span class="w">                </span>ROTATION<span class="w">   </span>LATEST
+cinder<span class="w">                </span>cinder<span class="w">                </span><span class="m">0</span><span class="w">          </span>&lt;none&gt;
+cinder-y5ucvajlxscd<span class="w">   </span>cinder_Y5UCvaJlxScd<span class="w">   </span><span class="m">1</span><span class="w">          </span>&lt;none&gt;
+</code></pre></div></p>
+<p>The label in use depends on how the client is managed:</p>
+<ul>
+<li>Clients that Pelagia creates by default have the <code>ROTATION</code> label. Pelagia generates their names,
+   for example, <code>cinder_Y5UCvaJlxScd</code>. Clients created in Pelagia 2.x keep the static <code>cinder</code> name until
+   the first rotation, after which Pelagia replaces them with clients that have generated names.</li>
+<li>Clients defined in <code>spec.cephxClients</code> of the <code>CephDeployment</code> custom resource have the <code>LATEST</code> label
+   set to <code>true</code> for the last client with the <code>cinder</code> role in the list.</li>
+</ul>
+<p>The current client is the one with <code>LATEST</code> set to <code>true</code>. If no client has this label, the current client is
+ the one with the highest <code>ROTATION</code> value.</p>
+</li>
+<li>
+<p>Verify that the added Ceph pools are accessible from the Cinder service using the <code>CLIENT</code> value obtained in the
+   previous step. For example:
+   <div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>-n<span class="w"> </span>openstack<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-it<span class="w"> </span>cinder-volume-0<span class="w"> </span>--<span class="w"> </span>rbd<span class="w"> </span>ls<span class="w"> </span>-p<span class="w"> </span>volumes-backend-1-hdd<span class="w"> </span>-n<span class="w"> </span>client.&lt;cinderClient&gt;
+kubectl<span class="w"> </span>-n<span class="w"> </span>openstack<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-it<span class="w"> </span>cinder-volume-0<span class="w"> </span>--<span class="w"> </span>rbd<span class="w"> </span>ls<span class="w"> </span>-p<span class="w"> </span>volumes-backend-2-hdd<span class="w"> </span>-n<span class="w"> </span>client.&lt;cinderClient&gt;
 </code></pre></div></p>
 </li>
 </ol>
