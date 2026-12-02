@@ -86,8 +86,7 @@ For API reference, see [CephDeployment API: HTTPRoute parameters](../../../custo
         Ingress Controller for your Ceph Object Storage public endpoint, plan to use the same
         public domain as your OpenStack endpoints.
 
-- `hostname` - Custom name to override the Ceph Object Storage name for public access. Public RGW endpoint has the
-  `https://<hostname>.<publicDomain>` format.
+- `hostname` - Custom name to override the Ceph Object Storage name for public access. Public RGW endpoint has the `https://<hostname>.<publicDomain>` format.
 
 ### The *controllerClassName* parameter
 
@@ -95,7 +94,7 @@ For API reference, see [CephDeployment API: HTTPRoute parameters](../../../custo
 Controllers, so you must deploy the Ingress Controller before configuring the `ingressConfig` section in the
 `CephDeployment` CR.
 
-Due to the NGINX Ingress retirement, Pelagia integrated with Rockoon uses Envoy Proxy by default on newly deployed clusters. On existing clusters, disable ingress as described in [Upgrade notes](../../../upgrade-guide/upgrade-notes.md#upgrade-notes-post-upgrade-steps).
+After the NGINX Ingress retirement, Pelagia integrated with Rockoon uses Envoy Proxy by default on newly deployed clusters. On existing clusters, disable Ingress as described in [Upgrade notes](../../../upgrade-guide/upgrade-notes.md#upgrade-notes-post-upgrade-steps).
 
 ### The *annotations* parameter
 
