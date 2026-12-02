@@ -170,7 +170,7 @@ var CephClientManila = cephv1.CephClient{
 			"mds": "allow rw",
 			"mgr": "allow rw",
 			"osd": "allow rw tag cephfs *=*",
-			"mon": `allow r, allow command "auth del", allow command "auth caps", allow command "auth get", allow command "auth get-or-create"`,
+			"mon": `allow r, allow command "auth del", allow command "auth caps", allow command "auth get", allow command "auth get-or-create", allow command "auth rotate"`,
 		},
 	},
 }
