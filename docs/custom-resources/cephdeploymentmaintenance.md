@@ -68,9 +68,10 @@ Therefore, to control maintenance using Pelagia, you must implement and use an e
 ## Maintenance flow overview
 
 Pelagia controllers monitor the `CephDeploymentMaintenance` object state.
-When the `CephDeploymentMaintenance` object enters the `Acting` or `Failing` state, Pelagia controllers treat this as the cluster maintenance state and perform the following actions:
+When the `CephDeploymentMaintenance` object enters the `Acting` or `Failing` state,
+Pelagia controllers treat this as the cluster maintenance state and perform the following actions:
 
 - `pelagia-lcm-controller` - scales down the Rook Operator deployment to `0`.
   Once the maintenance is completed, the controller scales the Rook Operator deployment back to `1`.
-- `pelagia-deployment-controller` - stops `CephDeployment` reconciliation.
-  Once the maintenance is completed, the controller continues `CephDeployment` reconciliation.
+- `pelagia-deployment-controller` - pauses `CephDeployment` reconciliation.
+  Once the maintenance is completed, the controller resumes `CephDeployment` reconciliation.
