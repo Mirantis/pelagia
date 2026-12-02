@@ -97,7 +97,7 @@ For API reference, see [CephDeployment API: HTTPRoute parameters](../../../custo
 Controllers, so you must deploy the Ingress Controller before configuring the `ingressConfig` section in the
 `CephDeployment` CR.
 
-After the NGINX Ingress retirement, Pelagia integrated with Rockoon uses Envoy Proxy by default on newly deployed clusters. On existing clusters, disable ingress as described in [Upgrade notes 1.x to 2.x: Post-upgrade steps](https://mirantis.github.io/pelagia/2.x/upgrade-guide/upgrade-notes/#post-upgrade-steps).
+After the NGINX Ingress retirement, Pelagia integrated with Rockoon uses Envoy Proxy by default on newly deployed clusters. On existing clusters, disable Ingress as described in [Upgrade notes 1.x to 2.x: Post-upgrade steps](https://mirantis.github.io/pelagia/2.x/upgrade-guide/upgrade-notes/#post-upgrade-steps).
 
 ### The *annotations* parameter
 
