@@ -84,9 +84,11 @@ kubectl -n pelagia edit cephdeployment
 
 ```yaml
 spec:
-  rookConfig:
-    osd|bluestore_slow_ops_warn_lifetime: "600"
-    osd|bluestore_slow_ops_warn_threshold: "10"
+  extraOpts:
+    runtimeCephConfig:
+      osd:
+        bluestore_slow_ops_warn_lifetime: "600"
+        bluestore_slow_ops_warn_threshold: "10"
 ```
 
 Wait for up to five minutes for the change to apply and the alert to disappear
