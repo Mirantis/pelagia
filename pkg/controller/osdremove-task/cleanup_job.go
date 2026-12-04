@@ -212,9 +212,22 @@ func (c *cephOsdRemoveConfig) runCleanupJob(host, osdID, hostOsdDirectory string
 		c.log.Warn().Msgf("incorrect rook/osd data host path for osd '%s', host '%s' (rook path: '%s', osd path: '%s'), host dir cleanup will be skipped",
 			osdID, host, hostDataPath, hostOsdDirectory)
 	}
+
+	osdIDToUse := osdID
+	if isStrayOsdID(osdID) {
+		osdIDToUse = strings.ReplaceAll(osdID, "__", "")
+	}
+	baseLabels := map[string]string{
+		"app":          diskCleanupJobLabel,
+		"rook-cluster": c.taskConfig.cephCluster.Name,
+		"host":         host,
+		"osd":          osdIDToUse,
+		"task":         c.taskConfig.task.Name,
+	}
 	podTemplateSpec := corev1.PodTemplateSpec{
 		ObjectMeta: metav1.ObjectMeta{
-			Name: diskCleanupJobLabel,
+			Name:   diskCleanupJobLabel,
+			Labels: baseLabels,
 		},
 		Spec: corev1.PodSpec{
 			SecurityContext: &corev1.PodSecurityContext{
@@ -229,31 +242,7 @@ func (c *cephOsdRemoveConfig) runCleanupJob(host, osdID, hostOsdDirectory string
 		},
 	}
 
-	osdIDToUse := osdID
-	if isStrayOsdID(osdID) {
-		osdIDToUse = strings.ReplaceAll(osdID, "__", "")
-	}
 	jobName := k8sutil.TruncateNodeName("device-cleanup-job-%s", fmt.Sprintf("%s-%s", host, osdIDToUse))
-	jobTimeout := int64(lcmcommon.DiskCleanupTimeout)
-	job := &batch.Job{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      jobName,
-			Namespace: c.taskConfig.task.Namespace,
-			Labels: lcmcommon.ExtendLabels(map[string]string{
-				"app":          diskCleanupJobLabel,
-				"rook-cluster": c.taskConfig.cephCluster.Name,
-				"host":         host,
-				"osd":          osdIDToUse,
-				"task":         c.taskConfig.task.Name,
-			}, baseResourceLabels),
-			OwnerReferences: ownerRefs,
-		},
-		Spec: batch.JobSpec{
-			// no retry is needed, either should be completed in one-shot, either failed
-			BackoffLimit:          lcmcommon.PtrTo(int32(0)),
-			ActiveDeadlineSeconds: &jobTimeout,
-		},
-	}
 	brokenData := false
 	// sort devices
 	devicesList := []string{}
@@ -268,7 +257,7 @@ func (c *cephOsdRemoveConfig) runCleanupJob(host, osdID, hostOsdDirectory string
 		if strings.HasPrefix(devName, "/dev/") {
 			devName = strings.ReplaceAll(devName, "/dev/", "")
 		}
-		job.Labels[devName] = "true"
+		baseLabels[devName] = "true"
 		devicesList = append(devicesList, device)
 	}
 	// should not happen, but double check
@@ -335,7 +324,22 @@ func (c *cephOsdRemoveConfig) runCleanupJob(host, osdID, hostOsdDirectory string
 		podTemplateSpec.Spec.Containers = append(podTemplateSpec.Spec.Containers, podSpec)
 		idx++
 	}
-	job.Spec.Template = podTemplateSpec
+	jobTimeout := int64(lcmcommon.DiskCleanupTimeout)
+	job := &batch.Job{
+		ObjectMeta: metav1.ObjectMeta{
+			Name:            jobName,
+			Namespace:       c.taskConfig.task.Namespace,
+			OwnerReferences: ownerRefs,
+			Labels: lcmcommon.ExtendLabels(
+				lcmcommon.ExtendLabels(map[string]string{}, baseLabels), baseResourceLabels),
+		},
+		Spec: batch.JobSpec{
+			// no retry is needed, either should be completed in one-shot, either failed
+			BackoffLimit:          lcmcommon.PtrTo(int32(0)),
+			ActiveDeadlineSeconds: &jobTimeout,
+			Template:              podTemplateSpec,
+		},
+	}
 
 	c.log.Info().Msgf("creating cleanup job '%s/%s' for osdID '%s', host '%s'", c.taskConfig.task.Namespace, jobName, osdID, host)
 	err = c.createCleanupJob(job)

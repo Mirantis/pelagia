@@ -72,7 +72,16 @@ func GetCleanupJob(host, osd, longName string, devices map[string]string) *batch
 			BackoffLimit:          &[]int32{0}[0],
 			ActiveDeadlineSeconds: &[]int64{3600}[0],
 			Template: corev1.PodTemplateSpec{
-				ObjectMeta: metav1.ObjectMeta{Name: "pelagia-lcm-cleanup-disks"},
+				ObjectMeta: metav1.ObjectMeta{
+					Name: "pelagia-lcm-cleanup-disks",
+					Labels: map[string]string{
+						"app":          "pelagia-lcm-cleanup-disks",
+						"rook-cluster": LcmObjectMeta.Name,
+						"host":         host,
+						"osd":          osdLabel,
+						"task":         "osdremove-task",
+					},
+				},
 				Spec: corev1.PodSpec{
 					SecurityContext: &corev1.PodSecurityContext{RunAsUser: &[]int64{0}[0]},
 					NodeSelector:    map[string]string{corev1.LabelHostname: host},
@@ -166,6 +175,7 @@ func GetCleanupJob(host, osd, longName string, devices map[string]string) *batch
 	}
 	for dev := range devices {
 		job.Labels[dev] = "true"
+		job.Spec.Template.Labels[dev] = "true"
 	}
 	return job
 }
