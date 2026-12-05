@@ -67,6 +67,23 @@ For Pelagia release notes, refer to [Pelagia Releases](https://github.com/Mirant
 
     During the upgrade, the old section is automatically replaced with the new one, no action is required.
 
+* **Replacement of single the `rookConfig` spec section by specific runtime and static Ceph config sections**
+
+    Introduced the `extraOpts.runtimeCephConfig` and `extraOpts.staticCephConfig` fields for specifying Ceph config options to be
+    set at runtime (via Ceph CLI) and staticly (in local ceph.conf). Specifying Ceph config options at runtime via `extraOpts.runtimeCephConfig`
+    avoids Ceph daemons restarts and allows adjust Ceph daemons at runtime. However, some options requires daemons restart or must be specified
+    prior to daemon start itself, in such cases `extraOpts.staticCephConfig` can be used instead.
+
+    For details, see [CephDeployment CRD](../custom-resources/cephdeployment.md#cephdeployment-extraopts-parameters).
+
+    During the upgrade, the old `rookConfig` section will be automatically migrated to new fields with the following rules (as it applied before):
+    * `osd_*` options will be saved under `extraOpts.runtimeCephConfig`;
+    * `osd|*` options will be saved under `extraOpts.runtimeCephConfig`;
+    * `clog_*` options will be saved under `extraOpts.runtimeCephConfig`;
+    * all other options will be saved under `extraOpts.staticCephConfig`;
+
+    It is operator responsibility to adjust options after upgrade if needed.
+
 * **Removal of restriction for one realm, zonegroup, and zone per `CephCluster`**
 
     Now, you can specify multiple realms, zonegroups, and zones in `CephDeployment`, which can be useful in multi-realm deployments within one `CephCluster`.

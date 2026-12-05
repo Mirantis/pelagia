@@ -198,7 +198,7 @@ advanced configuration.
 - `nodes` - Specifies the list of Ceph nodes with node specifications. Each list item can define a Ceph node specification for a single node or a group of nodes specified by an explicit list, a label, or a combination of both. For details, see [Nodes parameters](./cephdeployment.md#cephdeployment-nodes-parameters).
 - `objectStorage` - Specifies the parameters for Object Storage, such as RADOS Gateway, the Ceph Object Storage, the RADOS Gateway Multisite configuration, and the Gateway API HTTPRoutes for public access to Object Storage. For details, see [Object storage parameters](./cephdeployment.md#cephdeployment-object-storage-parameters).
 - `rbdMirror` - Specifies the parameters for RBD mirroring. For details, see [RBD Mirroring parameters](./cephdeployment.md#cephdeployment-rbd-mirroring-parameters).
-- `rookConfig` - Specifies the string key-value that allows overriding Ceph configuration options. For details, see [RookConfig parameters](./cephdeployment.md#cephdeployment-rookconfig-parameters).
+- `rookConfig` - Deprecated in favor of `extraOpts.runtimeCephConfig` and `extraOpts.staticCephConfig`. Specifies the string key-value that allows overriding Ceph configuration options. For details, see [RookConfig parameters](./cephdeployment.md#cephdeployment-rookconfig-parameters).
 - `sharedFilesystem` - Enables Ceph Filesystem. For details, see [CephFS parameters](./cephdeployment.md#cephdeployment-cephfs-parameters).
 - `clients` - Deprecated in favor of `cephxClients`, automatically replaced with the new section. Specifies the list of Ceph clients. For details, see [Clients parameters](./cephdeployment.md#cephdeployment-clients-parameters).
 - `ingressConfig` - Deprecated in favor of `objectStorage.gatewayHTTPRoutes` due to [NGINX Ingress retirement](https://kubernetes.io/blog/2025/11/11/ingress-nginx-retirement/). Enables a custom ingress rule for public access to Ceph services, for example, Ceph RADOS Gateway. For details, see [Configure Ceph Object Gateway TLS](../ops-guide/deployment/object-storage/rgw-tls.md#rgw-tls-configure-ceph-object-gateway-tls).
@@ -807,6 +807,8 @@ The `gatewayHTTPRoutes` parameters represent the Gateway API `HTTPRoute` specifi
 <a name="cephdeployment-rookconfig-parameters"></a>
 ### RookConfig parameters
 
+Deprecated in favor of  `extraOpts.runtimeCephConfig` and `extraOpts.staticCephConfig` options.
+
 `RookConfig` is a string key-value parameter that allows overriding Ceph configuration options.
 
 Use the `|` delimiter to specify the section where a parameter
@@ -892,6 +894,40 @@ spec:
       rotateOsClients:
         rotation: 2
         keepPrevious: 1
+    ```
+
+- ``runtimeCephConfig`` - Optional. A Key-value mapping, where key is a section name to apply parameters and value
+  is key-value mapping, where key is an option name to apply and value is a value for specified key.
+
+  Used to apply specified parameter for sections at runtime, without daemon restart.
+
+    Example usage:
+
+    ```yaml
+    extraOpts:
+      runtimeCephConfig:
+        osd:
+          osd_max_backfills: "64"
+        mon:
+          mon_health_to_clog:  "true"
+    ```
+
+- ``staticCephConfig`` - Optional. A Key-value mapping, where key is a section name to apply parameters and value
+  is key-value mapping, where key is an option name to apply and value is a value for specified key.
+
+  Used to apply specified parameter for sections in local ceph.conf file in pod, so daemon will use specified parameters
+  from start. Related daemons will be restarted automatically if affected by change, e.g. mon will be restarted on mon and
+  global changes, mgr - on mgr and global and so on.
+
+    Example usage:
+
+    ```yaml
+    extraOpts:
+      runtimeCephConfig:
+        osd:
+          osd_journal_size: "8192"
+        global:
+          bluestore_allocator: "bitmap"
     ```
 
 <a name="cephdeployment-rbd-mirroring-parameters"></a>

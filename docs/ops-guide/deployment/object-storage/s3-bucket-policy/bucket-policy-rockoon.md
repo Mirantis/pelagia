@@ -23,12 +23,16 @@ For illustration purposes, we use the following names in the procedure:
 
 ## Configure an Amazon S3 bucket policy for OpenStack users
 
-1. Specify the `rookConfig` section of the `CephDeployment` custom resource:
+1. Specify the `extraOpts.runtimeCephConfig` section of the `CephDeployment` custom resource:
    ```yaml
    spec:
-     rookConfig:
-       rgw keystone implicit tenants: "swift"
+     extraOpts:
+       runtimeCephConfig:
+         client.rgw.<rgw_store>:
+           rgw_keystone_implicit_tenants: "swift"
    ```
+
+   Where <rgw_store> is CephObjectStore name specified in spec and all '-' and '\_' replaced with '.'
 
 2. Prepare the Ceph Object Storage similarly to the procedure described in
    [Create Ceph Object Storage users](./s3-create-user.md#s3-create-user-create-ceph-object-storage-users).
