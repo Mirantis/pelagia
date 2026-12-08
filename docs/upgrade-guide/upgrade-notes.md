@@ -67,6 +67,46 @@ For Pelagia release notes, refer to [Pelagia Releases](https://github.com/Mirant
 
     During the upgrade, the old section is automatically replaced with the new one, no action is required.
 
+* **Replacement of the `rookConfig` spec section by `extraOpts.runtimeCephConfig` and `extraOpts.staticCephConfig`**
+
+    Introduced the following fields for specifying Ceph configuration options:
+
+    * `extraOpts.runtimeCephConfig` - options that Pelagia applies at runtime using the Ceph CLI,
+      without restarting Ceph daemons
+    * `extraOpts.staticCephConfig` - options that Pelagia writes to the local `ceph.conf` of Ceph
+      daemon pods, such as options that Ceph reads only at daemon start
+
+    For details, see [CephDeployment CRD](../custom-resources/cephdeployment.md#cephdeployment-extraopts-parameters).
+
+    During the upgrade, Pelagia automatically moves the options from `rookConfig` to the new fields.
+    It uses the same rule that Pelagia 2.x used to decide which `rookConfig` options to apply at runtime:
+
+    * Options whose names start with `osd` or `clog`, for example, `osd_max_backfills` or
+      `osd max backfills`, move to `extraOpts.runtimeCephConfig`
+    * All options of the `osd` section and of single-OSD sections, such as `osd.14`, move to
+      `extraOpts.runtimeCephConfig`
+    * All other options move to `extraOpts.staticCephConfig`
+
+    Options without a section, such as `osd_max_backfills` instead of `osd|osd_max_backfills`,
+    move to the `global` section.
+
+    Pelagia 2.x applied an option without a section to the section of the matching Pelagia
+    default, if any. After the migration, such an option is in the `global` section, so a Pelagia
+    default in a more specific section can take precedence over it. For example, Pelagia 2.x
+    applied `rgw keystone implicit tenants: "swift"` from `rookConfig` to the
+    `client.rgw.<storeName>.a` section. After the migration, the option is in the `global` section
+    of `extraOpts.staticCephConfig`, and the Pelagia default `rgw_keystone_implicit_tenants = true`
+    in the `client.rgw.<storeName>.a` section takes effect instead. To keep your value, move such
+    options to the section of the default. For the defaults and their sections, see
+    [Ceph default configuration](../ops-guide/deployment/default-ceph-conf.md).
+
+    After the upgrade, verify that each option is in the right field and move it if needed.
+    Do not set `rookConfig` again, for example, by re-applying an old `CephDeployment` manifest.
+    If `rookConfig` is set together with `extraOpts.runtimeCephConfig` or
+    `extraOpts.staticCephConfig`, Pelagia does not migrate the options and sets the
+    `CephDeployment` phase to `Failed`. To recover, move the options to the new fields and
+    remove `rookConfig` manually.
+
 * **Removal of restriction for one realm, zonegroup, and zone per `CephCluster`**
 
     Now, you can specify multiple realms, zonegroups, and zones in `CephDeployment`, which can be useful in multi-realm deployments within one `CephCluster`.

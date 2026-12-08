@@ -194,11 +194,11 @@ advanced configuration.
 - `blockStorage` - Specifies the Ceph block storage configuration. Contains the `pools` parameter that specifies the list of Ceph pools. For details, see [Pools parameters](./cephdeployment.md#cephdeployment-pools-parameters).
 - `csi` - Manages CSI resources such as drivers and OperatorConfig. For details, see [CSI parameters](./cephdeployment.md#cephdeployment-csi-parameters).
 - `cephxClients` - Specifies the list of Ceph clients and assigns them an application role. For details, see [Clients parameters](./cephdeployment.md#cephdeployment-cephxclients-parameters).
-- `extraOpts` - Enables specification of extra options for a Ceph cluster setup, includes the `deviceLabels` parameter. For details, see [ExtraOpts parameters](./cephdeployment.md#cephdeployment-extraopts-parameters).
+- `extraOpts` - Enables specification of extra options for a Ceph cluster setup, such as the `deviceLabels` parameter and the `runtimeCephConfig` and `staticCephConfig` Ceph configuration options. For details, see [ExtraOpts parameters](./cephdeployment.md#cephdeployment-extraopts-parameters).
 - `nodes` - Specifies the list of Ceph nodes with node specifications. Each list item can define a Ceph node specification for a single node or a group of nodes specified by an explicit list, a label, or a combination of both. For details, see [Nodes parameters](./cephdeployment.md#cephdeployment-nodes-parameters).
 - `objectStorage` - Specifies the parameters for Object Storage, such as RADOS Gateway, the Ceph Object Storage, the RADOS Gateway Multisite configuration, and the Gateway API HTTPRoutes for public access to Object Storage. For details, see [Object storage parameters](./cephdeployment.md#cephdeployment-object-storage-parameters).
 - `rbdMirror` - Specifies the parameters for RBD mirroring. For details, see [RBD Mirroring parameters](./cephdeployment.md#cephdeployment-rbd-mirroring-parameters).
-- `rookConfig` - Specifies the string key-value that allows overriding Ceph configuration options. For details, see [RookConfig parameters](./cephdeployment.md#cephdeployment-rookconfig-parameters).
+- `rookConfig` - Deprecated in favor of `extraOpts.runtimeCephConfig` and `extraOpts.staticCephConfig`, automatically migrated to the new fields. Specifies the string key-value that allows overriding Ceph configuration options. For details, see [RookConfig parameters](./cephdeployment.md#cephdeployment-rookconfig-parameters).
 - `sharedFilesystem` - Enables Ceph Filesystem. For details, see [CephFS parameters](./cephdeployment.md#cephdeployment-cephfs-parameters).
 - `clients` - Deprecated in favor of `cephxClients`, automatically replaced with the new section. Specifies the list of Ceph clients. For details, see [Clients parameters](./cephdeployment.md#cephdeployment-clients-parameters).
 - `ingressConfig` - Deprecated in favor of `objectStorage.gatewayHTTPRoutes` due to [NGINX Ingress retirement](https://kubernetes.io/blog/2025/11/11/ingress-nginx-retirement/). Enables a custom ingress rule for public access to Ceph services, for example, Ceph RADOS Gateway. For details, see [Configure Ceph Object Gateway TLS](../ops-guide/deployment/object-storage/rgw-tls.md#rgw-tls-configure-ceph-object-gateway-tls).
@@ -807,6 +807,11 @@ The `gatewayHTTPRoutes` parameters represent the Gateway API `HTTPRoute` specifi
 <a name="cephdeployment-rookconfig-parameters"></a>
 ### RookConfig parameters
 
+Deprecated in favor of the `extraOpts.runtimeCephConfig` and `extraOpts.staticCephConfig` options.
+Pelagia automatically moves options from `rookConfig` to the new fields. For the new fields, see
+[ExtraOpts parameters](./cephdeployment.md#cephdeployment-extraopts-parameters). For the migration
+rules, see [Upgrade notes 2.x to 3.x](../upgrade-guide/upgrade-notes.md).
+
 `RookConfig` is a string key-value parameter that allows overriding Ceph configuration options.
 
 Use the `|` delimiter to specify the section where a parameter
@@ -892,6 +897,51 @@ spec:
       rotateOsClients:
         rotation: 2
         keepPrevious: 1
+    ```
+
+- ``runtimeCephConfig`` - Optional. Ceph configuration options that Pelagia applies at runtime
+  using `ceph config set`, without restarting daemons. Keys are configuration sections, such as
+  `global`, `osd`, or `client.rgw.<storeName>.a`. Each section contains option names and their values.
+  Use this field for options that Ceph can change at runtime.
+
+    Example usage:
+
+    ```yaml
+    extraOpts:
+      runtimeCephConfig:
+        osd:
+          osd_scrub_begin_hour: "22"
+          osd_scrub_end_hour: "6"
+        mon:
+          mon_health_to_clog: "true"
+    ```
+
+- ``staticCephConfig`` - Optional. Ceph configuration options that Pelagia writes to the local
+  `ceph.conf` file of Ceph daemon pods. Use this field for options that Ceph reads only at
+  daemon start. The structure is the same as for `runtimeCephConfig`.
+
+    After a change, Pelagia restarts the affected daemons:
+
+    - Changes in `global` restart Ceph Monitors, Ceph Managers, Ceph Object Gateways, and Ceph MDS daemons.
+    - Changes in `mon`, `mgr`, `mds`, or a Ceph Object Gateway section, such as
+      `client.rgw.<storeName>.a`, restart the daemons of that type.
+    - Changes in a single-daemon section, such as `mon.a` or `osd.3`, do not trigger a restart.
+      The exception is an `mds.<cephFsName>` section: changes in it restart the Ceph MDS daemons
+      of that CephFS.
+
+    Ceph OSDs are not restarted automatically. To restart them, set `osdRestartReason`.
+
+    If the same option is set in both fields, the `staticCephConfig` value takes effect because
+    the local `ceph.conf` has priority over the Ceph configuration database.
+
+    Example usage:
+
+    ```yaml
+    extraOpts:
+      staticCephConfig:
+        osd:
+          bluestore_allocator: "bitmap"
+      osdRestartReason: "Switch BlueStore allocator"
     ```
 
 <a name="cephdeployment-rbd-mirroring-parameters"></a>
