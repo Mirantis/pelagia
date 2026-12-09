@@ -4,26 +4,26 @@ global:
 images:
   operator:
     repository: pelagia/rook
-    tag: v1.19.7-15
+    tag: v1.19.7-16
   csi:
     ceph:
       repository: pelagia/cephcsi
-      tag: v3.16.2-13.cve
+      tag: v3.16.2-14.cve
     registrar:
       repository: pelagia/cephcsi-registrar
-      tag: v2.16.0-11.cve
+      tag: v2.16.0-12.cve
     provisioner:
       repository: pelagia/cephcsi-provisioner
-      tag: v6.1.1-11.cve
+      tag: v6.1.1-12.cve
     snapshotter:
       repository: pelagia/cephcsi-snapshotter
-      tag: v8.5.0-12.cve
+      tag: v8.5.0-13.cve
     attacher:
       repository: pelagia/cephcsi-attacher
-      tag: v4.11.0-11.cve
+      tag: v4.11.0-12.cve
     resizer:
       repository: pelagia/cephcsi-resizer
-      tag: v2.1.0-12.cve
+      tag: v2.1.0-13.cve
 
 rookConfig:
   rookNamespace: rook-ceph
