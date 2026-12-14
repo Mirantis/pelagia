@@ -67,6 +67,40 @@ For Pelagia release notes, refer to [Pelagia Releases](https://github.com/Mirant
 
     During the upgrade, the old section is automatically replaced with the new one, no action is required.
 
+* **Replacement of the `rookConfig` spec section by `extraOpts.runtimeCephConfig` and `extraOpts.staticCephConfig`**
+
+    Introduced the following fields for specifying Ceph configuration options:
+
+    * `extraOpts.runtimeCephConfig` - options that Pelagia applies at runtime using the Ceph CLI,
+      without restarting Ceph daemons
+    * `extraOpts.staticCephConfig` - options that Pelagia writes to the local `ceph.conf` of Ceph
+      daemon pods, such as options that Ceph reads only at daemon start
+
+    For details, see [CephDeployment CRD](../custom-resources/cephdeployment.md#cephdeployment-extraopts-parameters).
+
+    During the upgrade, Pelagia automatically moves the options from `rookConfig` to the new fields.
+    It uses the same rule that Pelagia 2.x used to decide which `rookConfig` options to apply at runtime:
+
+    * Options whose names start with `osd` or `clog`, for example, `osd_max_backfills` or
+      `osd max backfills`, move to `extraOpts.runtimeCephConfig`
+    * All options of the `osd` section and of single-OSD sections, such as `osd.14`, move to
+      `extraOpts.runtimeCephConfig`
+    * All other options move to `extraOpts.staticCephConfig`
+
+    Options without a section move to the `global` section of the field that these rules select.
+    For example, `osd_max_backfills` without a section moves to the `global` section of
+    `extraOpts.runtimeCephConfig`, and `rgw keystone implicit tenants` moves to the `global` section of
+    `extraOpts.staticCephConfig`.
+
+    After the upgrade, verify the migrated options as described in
+    [Post-upgrade steps](#upgrade-notes-post-upgrade-steps).
+
+    Do not set `rookConfig` again, for example, by re-applying an old `CephDeployment` manifest.
+    If `rookConfig` is set together with `extraOpts.runtimeCephConfig` or
+    `extraOpts.staticCephConfig`, Pelagia does not migrate the options and sets the
+    `CephDeployment` phase to `Failed`. To recover, move the options to the new fields and
+    remove `rookConfig` manually.
+
 * **Removal of restriction for one realm, zonegroup, and zone per `CephCluster`**
 
     Now, you can specify multiple realms, zonegroups, and zones in `CephDeployment`, which can be useful in multi-realm deployments within one `CephCluster`.
@@ -77,8 +111,8 @@ For Pelagia release notes, refer to [Pelagia Releases](https://github.com/Mirant
     due to the [NGINX Ingress retirement](https://kubernetes.io/blog/2025/11/11/ingress-nginx-retirement/).
 
     After the upgrade, Pelagia removes the existing Ingress for Ceph Object Storage (RGW) unless `lcmConfig.useIngress: true`
-    is set explicitly in Helm values. If your setup still uses Ingress, switch to the Gateway API before the upgrade or set
-    `lcmConfig.useIngress: true` to keep Ingress temporarily. For the Gateway API options, see [Helm chart values](../configuration/helm-values.md).
+    is set explicitly in Helm values. If your setup still uses Ingress, prepare it before the upgrade as described in
+    [Pre-upgrade steps](#upgrade-notes-pre-upgrade-steps).
 
 * **Management of VolumeSnapshotClasses by Pelagia Controller instead of Helm chart**
 
@@ -100,6 +134,8 @@ For Pelagia release notes, refer to [Pelagia Releases](https://github.com/Mirant
     The `lcmConfig.osdLcmModeFull` Helm option controls this behavior and is enabled
     by default. To limit Pelagia LCM to LVM-based Ceph OSDs, set the option to `false`.
     For details, see [Helm chart values](../configuration/helm-values.md).
+
+<a id="upgrade-notes-pre-upgrade-steps"></a>
 
 ## Pre-upgrade steps
 
@@ -168,6 +204,10 @@ Complete the following steps before upgrading Pelagia to 3.x:
             volumeSnapshotsEnabled: true
         ```
 
+3. If your setup still uses Ingress for Ceph Object Storage (RGW), switch to the Gateway API or set
+   `lcmConfig.useIngress: true` in the Helm chart values to keep Ingress temporarily. For the Gateway API
+   options, see [Helm chart values](../configuration/helm-values.md).
+
 <a id="upgrade-notes-post-upgrade-steps"></a>
 
 ## Post-upgrade steps
@@ -232,3 +272,13 @@ Complete the following steps after upgrading Pelagia to 3.x:
      ```
 
      No entities with the aes encryption must be present in the output.
+
+3. Verify that each option that Pelagia moved from `rookConfig` is in the right field and section,
+   and move it if needed.
+
+     Pay special attention to the options that had no section in `rookConfig`. If such an
+     option must apply to specific daemons, move it from `global` to their section, because a value
+     in a more specific section, including a Pelagia default, takes precedence over `global`.
+     For example, if you set `rgw keystone implicit tenants` in `rookConfig`, move it to the
+     `client.rgw.<storeName>.a` section of `extraOpts.staticCephConfig`. Changing
+     `extraOpts.staticCephConfig` restarts the affected Ceph daemons.
