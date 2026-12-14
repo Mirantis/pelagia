@@ -363,8 +363,9 @@ func (c *cephOsdRemoveConfig) removeFromCrush(osdID string, curRemoveStatus *lcm
 		osdID = strings.Split(osdID, ".")[0]
 	}
 	c.log.Info().Msgf("trying to scale down deployment for osd '%s'", osdID)
+	dplName := fmt.Sprintf("rook-ceph-osd-%s", osdID)
 	_, err := lcmcommon.RunFuncWithRetry(retriesForFailedCommand, commandRetryRunTimeout, func() (interface{}, error) {
-		scaleErr := lcmcommon.ScaleDeployment(c.context, c.api.Kubeclientset, fmt.Sprintf("rook-ceph-osd-%s", osdID), c.taskConfig.cephCluster.Namespace, 0)
+		scaleErr := lcmcommon.ScaleDeployment(c.context, c.api.Kubeclientset, dplName, c.taskConfig.cephCluster.Namespace, 0)
 		if scaleErr != nil {
 			if apierrors.IsNotFound(scaleErr) {
 				return nil, nil
@@ -374,23 +375,32 @@ func (c *cephOsdRemoveConfig) removeFromCrush(osdID string, curRemoveStatus *lcm
 		return nil, scaleErr
 	})
 	if err == nil {
-		c.log.Info().Msgf("removing osd '%s' from crush map", osdID)
+		c.log.Info().Msgf("waiting deployment for osd '%s' stopped", osdID)
 		_, err = lcmcommon.RunFuncWithRetry(retriesForFailedCommand, commandRetryRunTimeout, func() (interface{}, error) {
-			_, cmdErr := lcmcommon.RunCephToolboxCLI(c.context, c.api.Kubeclientset, c.api.Config, c.taskConfig.cephCluster.Namespace, fmt.Sprintf("ceph osd purge %s --force --yes-i-really-mean-it", osdID))
-			if cmdErr != nil {
-				c.log.Error().Err(cmdErr).Msg("")
+			if c.checkDeploymentStopped(dplName, false) {
+				return nil, nil
 			}
-			return false, cmdErr
+			return nil, fmt.Errorf("deployment for osd '%s' is not stopped yet", osdID)
 		})
 		if err == nil {
-			c.log.Info().Msgf("dropping osd '%s' auth keyring", osdID)
+			c.log.Info().Msgf("removing osd '%s' from crush map", osdID)
 			_, err = lcmcommon.RunFuncWithRetry(retriesForFailedCommand, commandRetryRunTimeout, func() (interface{}, error) {
-				_, cmdErr := lcmcommon.RunCephToolboxCLI(c.context, c.api.Kubeclientset, c.api.Config, c.taskConfig.cephCluster.Namespace, fmt.Sprintf("ceph auth del osd.%s", osdID))
+				_, cmdErr := lcmcommon.RunCephToolboxCLI(c.context, c.api.Kubeclientset, c.api.Config, c.taskConfig.cephCluster.Namespace, fmt.Sprintf("ceph osd purge %s --force --yes-i-really-mean-it", osdID))
 				if cmdErr != nil {
 					c.log.Error().Err(cmdErr).Msg("")
 				}
 				return false, cmdErr
 			})
+			if err == nil {
+				c.log.Info().Msgf("dropping osd '%s' auth keyring", osdID)
+				_, err = lcmcommon.RunFuncWithRetry(retriesForFailedCommand, commandRetryRunTimeout, func() (interface{}, error) {
+					_, cmdErr := lcmcommon.RunCephToolboxCLI(c.context, c.api.Kubeclientset, c.api.Config, c.taskConfig.cephCluster.Namespace, fmt.Sprintf("ceph auth del osd.%s", osdID))
+					if cmdErr != nil {
+						c.log.Error().Err(cmdErr).Msg("")
+					}
+					return false, cmdErr
+				})
+			}
 		}
 	}
 	if err != nil {

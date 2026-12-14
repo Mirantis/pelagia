@@ -116,10 +116,15 @@ func (c *cephOsdRemoveConfig) checkPgsForOsd(osdID string) (bool, error) {
 	return false, nil
 }
 
-func (c *cephOsdRemoveConfig) checkOperatorStopped() bool {
-	deploy, err := c.api.Kubeclientset.AppsV1().Deployments(c.taskConfig.cephCluster.Namespace).Get(c.context, lcmcommon.RookCephOperatorName, metav1.GetOptions{})
+func (c *cephOsdRemoveConfig) checkDeploymentStopped(dplName string, presentCheck bool) bool {
+	deploy, err := c.api.Kubeclientset.AppsV1().Deployments(c.taskConfig.cephCluster.Namespace).Get(c.context, dplName, metav1.GetOptions{})
 	if err != nil {
-		err = errors.Wrapf(err, "failed to check rook-operator '%s/%s' is stopped", c.taskConfig.cephCluster.Namespace, lcmcommon.RookCephOperatorName)
+		if !presentCheck {
+			if apierrors.IsNotFound(err) {
+				return true
+			}
+		}
+		err = errors.Wrapf(err, "failed to check deployment '%s/%s' is stopped", c.taskConfig.cephCluster.Namespace, dplName)
 		c.log.Error().Err(err).Msg("")
 		return false
 	}

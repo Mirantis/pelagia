@@ -935,14 +935,14 @@ func TestRemoveFromCrush(t *testing.T) {
 	tests := []struct {
 		name             string
 		cliOutput        map[string]string
-		scaleError       bool
+		apiErrors        map[string]error
 		currentStatus    *lcmv1alpha1.RemoveStatus
 		expectedReplicas *int32
 		expectedStatus   *lcmv1alpha1.RemoveStatus
 	}{
 		{
-			name:       "osd deployment scale failed",
-			scaleError: true,
+			name:      "osd deployment scale failed",
+			apiErrors: map[string]error{"update-deployments": errors.New("failed to scale osd deployment")},
 			currentStatus: &lcmv1alpha1.RemoveStatus{
 				Status: lcmv1alpha1.RemoveInProgress,
 			},
@@ -950,6 +950,18 @@ func TestRemoveFromCrush(t *testing.T) {
 			expectedStatus: &lcmv1alpha1.RemoveStatus{
 				Status: lcmv1alpha1.RemoveFailed,
 				Error:  "Retries (5/5) exceeded: failed to scale osd deployment",
+			},
+		},
+		{
+			name:      "osd deployment scale check failed",
+			apiErrors: map[string]error{"get-deployments": errors.New("failed to get osd deployment")},
+			currentStatus: &lcmv1alpha1.RemoveStatus{
+				Status: lcmv1alpha1.RemoveInProgress,
+			},
+			expectedReplicas: &var0,
+			expectedStatus: &lcmv1alpha1.RemoveStatus{
+				Status: lcmv1alpha1.RemoveFailed,
+				Error:  "Retries (5/5) exceeded: deployment for osd '5' is not stopped yet",
 			},
 		},
 		{
@@ -1007,11 +1019,8 @@ func TestRemoveFromCrush(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			c := fakeCephReconcileConfig(&taskConfigForTest, nil)
 			inputRes := map[string]runtime.Object{"deployments": deployList.DeepCopy()}
-			apiErrors := map[string]error{}
-			if test.scaleError {
-				apiErrors = map[string]error{"update-deployments": errors.New("failed to scale osd deployment")}
-			}
-			faketestclients.FakeReaction(c.api.Kubeclientset.AppsV1(), "update", []string{"deployments"}, inputRes, apiErrors)
+			faketestclients.FakeReaction(c.api.Kubeclientset.AppsV1(), "get", []string{"deployments"}, inputRes, test.apiErrors)
+			faketestclients.FakeReaction(c.api.Kubeclientset.AppsV1(), "update", []string{"deployments"}, inputRes, test.apiErrors)
 			faketestclients.FakeReaction(c.api.Kubeclientset.CoreV1(), "list", []string{"pods"}, map[string]runtime.Object{"pods": unitinputs.ToolBoxPodList}, nil)
 
 			lcmcommon.RunPodCommand = func(e lcmcommon.ExecConfig) (string, string, error) {

@@ -109,7 +109,7 @@ func (c *cephOsdRemoveConfig) handleTask() *lcmv1alpha1.CephOsdRemoveTaskStatus 
 			c.log.Error().Msgf("aborting, %s", strings.Join(reasonsToAbort, ","))
 			return c.taskConfig.moveTaskPhase(lcmv1alpha1.TaskPhaseAborted, "detected inappropriate spec changes after receiving approval", nil)
 		}
-		if c.checkOperatorStopped() {
+		if c.checkDeploymentStopped(lcmcommon.RookCephOperatorName, true) {
 			c.log.Info().Msg("rook-operator is shutted down")
 			c.taskConfig.requeueNow = true
 			return c.taskConfig.moveTaskPhase(lcmv1alpha1.TaskPhaseProcessing, "processing", c.taskConfig.task.Status.RemoveInfo)

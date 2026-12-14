@@ -377,6 +377,7 @@ func TestHandleTask(t *testing.T) {
 				cephCluster:           &unitinputs.CephClusterReady,
 				cephHealthOsdAnalysis: unitinputs.OsdSpecAnalysisOk,
 			},
+			deploymentList: &appsv1.DeploymentList{},
 			cmdOutputs: map[string]string{
 				"ceph osd purge 2 --force --yes-i-really-mean-it": "",
 				"ceph auth del osd.2":                             "",
