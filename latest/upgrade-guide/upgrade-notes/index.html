@@ -3606,6 +3606,37 @@ client key until a new one is enrolled.</p>
 <p>During the upgrade, the old section is automatically replaced with the new one, no action is required.</p>
 </li>
 <li>
+<p><strong>Replacement of the <code>rookConfig</code> spec section by <code>extraOpts.runtimeCephConfig</code> and <code>extraOpts.staticCephConfig</code></strong></p>
+<p>Introduced the following fields for specifying Ceph configuration options:</p>
+<ul>
+<li><code>extraOpts.runtimeCephConfig</code> - options that Pelagia applies at runtime using the Ceph CLI,
+  without restarting Ceph daemons</li>
+<li><code>extraOpts.staticCephConfig</code> - options that Pelagia writes to the local <code>ceph.conf</code> of Ceph
+  daemon pods, such as options that Ceph reads only at daemon start</li>
+</ul>
+<p>For details, see <a href="../../custom-resources/cephdeployment/#cephdeployment-extraopts-parameters">CephDeployment CRD</a>.</p>
+<p>During the upgrade, Pelagia automatically moves the options from <code>rookConfig</code> to the new fields.
+It uses the same rule that Pelagia 2.x used to decide which <code>rookConfig</code> options to apply at runtime:</p>
+<ul>
+<li>Options whose names start with <code>osd</code> or <code>clog</code>, for example, <code>osd_max_backfills</code> or
+  <code>osd max backfills</code>, move to <code>extraOpts.runtimeCephConfig</code></li>
+<li>All options of the <code>osd</code> section and of single-OSD sections, such as <code>osd.14</code>, move to
+  <code>extraOpts.runtimeCephConfig</code></li>
+<li>All other options move to <code>extraOpts.staticCephConfig</code></li>
+</ul>
+<p>Options without a section move to the <code>global</code> section of the field that these rules select.
+For example, <code>osd_max_backfills</code> without a section moves to the <code>global</code> section of
+<code>extraOpts.runtimeCephConfig</code>, and <code>rgw keystone implicit tenants</code> moves to the <code>global</code> section of
+<code>extraOpts.staticCephConfig</code>.</p>
+<p>After the upgrade, verify the migrated options as described in
+<a href="#upgrade-notes-post-upgrade-steps">Post-upgrade steps</a>.</p>
+<p>Do not set <code>rookConfig</code> again, for example, by re-applying an old <code>CephDeployment</code> manifest.
+If <code>rookConfig</code> is set together with <code>extraOpts.runtimeCephConfig</code> or
+<code>extraOpts.staticCephConfig</code>, Pelagia does not migrate the options and sets the
+<code>CephDeployment</code> phase to <code>Failed</code>. To recover, move the options to the new fields and
+remove <code>rookConfig</code> manually.</p>
+</li>
+<li>
 <p><strong>Removal of restriction for one realm, zonegroup, and zone per <code>CephCluster</code></strong></p>
 <p>Now, you can specify multiple realms, zonegroups, and zones in <code>CephDeployment</code>, which can be useful in multi-realm deployments within one <code>CephCluster</code>.</p>
 </li>
@@ -3614,8 +3645,8 @@ client key until a new one is enrolled.</p>
 <p>The default value of <code>lcmConfig.useIngress</code> is changed from <code>true</code> to <code>false</code>
 due to the <a href="https://kubernetes.io/blog/2025/11/11/ingress-nginx-retirement/">NGINX Ingress retirement</a>.</p>
 <p>After the upgrade, Pelagia removes the existing Ingress for Ceph Object Storage (RGW) unless <code>lcmConfig.useIngress: true</code>
-is set explicitly in Helm values. If your setup still uses Ingress, switch to the Gateway API before the upgrade or set
-<code>lcmConfig.useIngress: true</code> to keep Ingress temporarily. For the Gateway API options, see <a href="../../configuration/helm-values/">Helm chart values</a>.</p>
+is set explicitly in Helm values. If your setup still uses Ingress, prepare it before the upgrade as described in
+<a href="#upgrade-notes-pre-upgrade-steps">Pre-upgrade steps</a>.</p>
 </li>
 <li>
 <p><strong>Management of VolumeSnapshotClasses by Pelagia Controller instead of Helm chart</strong></p>
@@ -3636,6 +3667,7 @@ by default. To limit Pelagia LCM to LVM-based Ceph OSDs, set the option to <code
 For details, see <a href="../../configuration/helm-values/">Helm chart values</a>.</p>
 </li>
 </ul>
+<p><a id="upgrade-notes-pre-upgrade-steps"></a></p>
 <h2 id="pre-upgrade-steps">Pre-upgrade steps<a class="headerlink" href="#pre-upgrade-steps" title="Permanent link">#</a></h2>
 <p>Complete the following steps before upgrading Pelagia to 3.x:</p>
 <ol>
@@ -3698,6 +3730,11 @@ For details, see <a href="../../configuration/helm-values/">Helm chart values</a
 </li>
 </ul>
 </li>
+<li>
+<p>If your setup still uses Ingress for Ceph Object Storage (RGW), switch to the Gateway API or set
+   <code>lcmConfig.useIngress: true</code> in the Helm chart values to keep Ingress temporarily. For the Gateway API
+   options, see <a href="../../configuration/helm-values/">Helm chart values</a>.</p>
+</li>
 </ol>
 <p><a id="upgrade-notes-post-upgrade-steps"></a></p>
 <h2 id="post-upgrade-steps">Post-upgrade steps<a class="headerlink" href="#post-upgrade-steps" title="Permanent link">#</a></h2>
@@ -3755,6 +3792,16 @@ For details, see <a href="../../configuration/helm-values/">Helm chart values</a
 <span class="w">    </span>--<span class="w"> </span>ceph<span class="w"> </span>auth<span class="w"> </span>dump-keys<span class="w"> </span>-f<span class="w"> </span>json-pretty
 </code></pre></div>
 <p>No entities with the aes encryption must be present in the output.</p>
+</li>
+<li>
+<p>Verify that each option that Pelagia moved from <code>rookConfig</code> is in the right field and section,
+   and move it if needed.</p>
+<p>Pay special attention to the options that had no section in <code>rookConfig</code>. If such an
+ option must apply to specific daemons, move it from <code>global</code> to their section, because a value
+ in a more specific section, including a Pelagia default, takes precedence over <code>global</code>.
+ For example, if you set <code>rgw keystone implicit tenants</code> in <code>rookConfig</code>, move it to the
+ <code>client.rgw.&lt;storeName&gt;.a</code> section of <code>extraOpts.staticCephConfig</code>. Changing
+ <code>extraOpts.staticCephConfig</code> restarts the affected Ceph daemons.</p>
 </li>
 </ol>
 

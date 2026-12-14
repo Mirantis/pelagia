@@ -3698,11 +3698,16 @@ for OpenStack users indirectly through setting permissions for corresponding Ope
 <h2 id="configure-an-amazon-s3-bucket-policy-for-openstack-users">Configure an Amazon S3 bucket policy for OpenStack users<a class="headerlink" href="#configure-an-amazon-s3-bucket-policy-for-openstack-users" title="Permanent link">#</a></h2>
 <ol>
 <li>
-<p>Specify the <code>rookConfig</code> section of the <code>CephDeployment</code> custom resource:
+<p>Specify the <code>extraOpts.staticCephConfig</code> section of the <code>CephDeployment</code> custom resource:
    <div class="highlight"><pre><span></span><code><span class="nt">spec</span><span class="p">:</span>
-<span class="w">  </span><span class="nt">rookConfig</span><span class="p">:</span>
-<span class="w">    </span><span class="nt">rgw keystone implicit tenants</span><span class="p">:</span><span class="w"> </span><span class="s">"swift"</span>
+<span class="w">  </span><span class="nt">extraOpts</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">staticCephConfig</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">client.rgw.&lt;storeName&gt;.a</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">rgw_keystone_implicit_tenants</span><span class="p">:</span><span class="w"> </span><span class="s">"swift"</span>
 </code></pre></div></p>
+<p>Replace <code>&lt;storeName&gt;</code> with the object store name from <code>spec.objectStorage.objectStores</code>,
+ with each hyphen replaced by a dot. For example, for the <code>rgw-store</code> object store, use
+ <code>client.rgw.rgw.store.a</code>.</p>
 </li>
 <li>
 <p>Prepare the Ceph Object Storage similarly to the procedure described in
