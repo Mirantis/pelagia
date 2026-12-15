@@ -3593,7 +3593,7 @@ the new Ceph Monitors placement to the Ceph cluster as described below.</p>
 </code></pre></div></p>
 </li>
 <li>
-<p>Wait approximately 10 minutes until <code>rook-ceph-operator</code> performs a failover of the <code>Pending</code> <code>mon</code> pod.
+<p>Wait approximately 20 minutes until <code>rook-ceph-operator</code> performs a failover of the <code>Pending</code> <code>mon</code> pod.
    Inspect the logs during the failover process:
    <div class="highlight"><pre><span></span><code>kubectl<span class="w"> </span>-n<span class="w"> </span>rook-ceph<span class="w"> </span>logs<span class="w"> </span>-l<span class="w"> </span><span class="nv">app</span><span class="o">=</span>rook-ceph-operator<span class="w"> </span>-f
 </code></pre></div></p>
