@@ -901,7 +901,7 @@ spec:
 
 - ``runtimeCephConfig`` - Optional. Ceph configuration options that Pelagia applies at runtime
   using `ceph config set`, without restarting daemons. Options that are also set in `staticCephConfig`
-  take priority over the values set in this section. Keys are configuration sections, such as
+  take priority over the values set in this field. Keys are configuration sections, such as
   `global`, `osd`, or `client.rgw.<storeName>.a`. Each section contains option names and their values.
   Use this field for options that Ceph can change at runtime.
 
@@ -932,7 +932,7 @@ spec:
 
     Ceph OSDs are not restarted automatically. To restart them, set `osdRestartReason`.
 
-    If the same option is set in both `runtimeCephConfig` and `staticCephConfig` sections,
+    If the same option is set in both `runtimeCephConfig` and `staticCephConfig` fields,
     the `staticCephConfig` value takes effect because the local `ceph.conf` has priority
     over the Ceph configuration database.
 
