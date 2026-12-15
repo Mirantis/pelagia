@@ -83,7 +83,7 @@ the new Ceph Monitors placement to the Ceph cluster as described below.
    kubectl -n rook-ceph delete deploy <rook-ceph-mon-name>
    ```
 
-6. Wait approximately 10 minutes until `rook-ceph-operator` performs a failover of the `Pending` `mon` pod.
+6. Wait approximately 20 minutes until `rook-ceph-operator` performs a failover of the `Pending` `mon` pod.
    Inspect the logs during the failover process:
    ```bash
    kubectl -n rook-ceph logs -l app=rook-ceph-operator -f
