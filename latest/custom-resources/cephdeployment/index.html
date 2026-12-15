@@ -4734,7 +4734,7 @@ of all Ceph daemons except Ceph OSD.</p>
 <li>
 <p><code>runtimeCephConfig</code> - Optional. Ceph configuration options that Pelagia applies at runtime
   using <code>ceph config set</code>, without restarting daemons. Options that are also set in <code>staticCephConfig</code>
-  take priority over the values set in this section. Keys are configuration sections, such as
+  take priority over the values set in this field. Keys are configuration sections, such as
   <code>global</code>, <code>osd</code>, or <code>client.rgw.&lt;storeName&gt;.a</code>. Each section contains option names and their values.
   Use this field for options that Ceph can change at runtime.</p>
 <p>Example usage:</p>
@@ -4761,7 +4761,7 @@ of all Ceph daemons except Ceph OSD.</p>
   of that CephFS.</li>
 </ul>
 <p>Ceph OSDs are not restarted automatically. To restart them, set <code>osdRestartReason</code>.</p>
-<p>If the same option is set in both <code>runtimeCephConfig</code> and <code>staticCephConfig</code> sections,
+<p>If the same option is set in both <code>runtimeCephConfig</code> and <code>staticCephConfig</code> fields,
 the <code>staticCephConfig</code> value takes effect because the local <code>ceph.conf</code> has priority
 over the Ceph configuration database.</p>
 <p>Example usage:</p>
