@@ -194,7 +194,7 @@ advanced configuration.
 - `blockStorage` - Specifies the Ceph block storage configuration. Contains the `pools` parameter that specifies the list of Ceph pools. For details, see [Pools parameters](./cephdeployment.md#cephdeployment-pools-parameters).
 - `csi` - Manages CSI resources such as drivers and OperatorConfig. For details, see [CSI parameters](./cephdeployment.md#cephdeployment-csi-parameters).
 - `cephxClients` - Specifies the list of Ceph clients and assigns them an application role. For details, see [Clients parameters](./cephdeployment.md#cephdeployment-cephxclients-parameters).
-- `extraOpts` - Enables specification of extra options for a Ceph cluster setup, such as the `deviceLabels` parameter and the `runtimeCephConfig` and `staticCephConfig` Ceph configuration options. For details, see [ExtraOpts parameters](./cephdeployment.md#cephdeployment-extraopts-parameters).
+- `extraOpts` - Enables specification of extra options for a Ceph cluster setup, such as the `deviceLabels` parameter or the `runtimeCephConfig` and `staticCephConfig` Ceph configuration options. For details, see [ExtraOpts parameters](./cephdeployment.md#cephdeployment-extraopts-parameters).
 - `nodes` - Specifies the list of Ceph nodes with node specifications. Each list item can define a Ceph node specification for a single node or a group of nodes specified by an explicit list, a label, or a combination of both. For details, see [Nodes parameters](./cephdeployment.md#cephdeployment-nodes-parameters).
 - `objectStorage` - Specifies the parameters for Object Storage, such as RADOS Gateway, the Ceph Object Storage, the RADOS Gateway Multisite configuration, and the Gateway API HTTPRoutes for public access to Object Storage. For details, see [Object storage parameters](./cephdeployment.md#cephdeployment-object-storage-parameters).
 - `rbdMirror` - Specifies the parameters for RBD mirroring. For details, see [RBD Mirroring parameters](./cephdeployment.md#cephdeployment-rbd-mirroring-parameters).
@@ -900,7 +900,8 @@ spec:
     ```
 
 - ``runtimeCephConfig`` - Optional. Ceph configuration options that Pelagia applies at runtime
-  using `ceph config set`, without restarting daemons. Keys are configuration sections, such as
+  using `ceph config set`, without restarting daemons. Options that are also set in `staticCephConfig`
+  take priority over the values set in this section. Keys are configuration sections, such as
   `global`, `osd`, or `client.rgw.<storeName>.a`. Each section contains option names and their values.
   Use this field for options that Ceph can change at runtime.
 
@@ -922,7 +923,7 @@ spec:
 
     After a change, Pelagia restarts the affected daemons:
 
-    - Changes in `global` restart Ceph Monitors, Ceph Managers, Ceph Object Gateways, and Ceph MDS daemons.
+    - Changes in the `global` section restart Ceph Monitors, Ceph Managers, Ceph Object Gateways, and Ceph MDS daemons.
     - Changes in `mon`, `mgr`, `mds`, or a Ceph Object Gateway section, such as
       `client.rgw.<storeName>.a`, restart the daemons of that type.
     - Changes in a single-daemon section, such as `mon.a` or `osd.3`, do not trigger a restart.
@@ -931,8 +932,9 @@ spec:
 
     Ceph OSDs are not restarted automatically. To restart them, set `osdRestartReason`.
 
-    If the same option is set in both fields, the `staticCephConfig` value takes effect because
-    the local `ceph.conf` has priority over the Ceph configuration database.
+    If the same option is set in both `runtimeCephConfig` and `staticCephConfig` sections,
+    the `staticCephConfig` value takes effect because the local `ceph.conf` has priority
+    over the Ceph configuration database.
 
     Example usage:
 
