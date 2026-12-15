@@ -3991,7 +3991,7 @@ For details, see <a href="../../ops-guide/deployment/multinetworking/#multinetwo
 </li>
 <li><code>csi</code> - Manages CSI resources such as drivers and OperatorConfig. For details, see <a href="./#cephdeployment-csi-parameters">CSI parameters</a>.</li>
 <li><code>cephxClients</code> - Specifies the list of Ceph clients and assigns them an application role. For details, see <a href="./#cephdeployment-cephxclients-parameters">Clients parameters</a>.</li>
-<li><code>extraOpts</code> - Enables specification of extra options for a Ceph cluster setup, such as the <code>deviceLabels</code> parameter and the <code>runtimeCephConfig</code> and <code>staticCephConfig</code> Ceph configuration options. For details, see <a href="./#cephdeployment-extraopts-parameters">ExtraOpts parameters</a>.</li>
+<li><code>extraOpts</code> - Enables specification of extra options for a Ceph cluster setup, such as the <code>deviceLabels</code> parameter or the <code>runtimeCephConfig</code> and <code>staticCephConfig</code> Ceph configuration options. For details, see <a href="./#cephdeployment-extraopts-parameters">ExtraOpts parameters</a>.</li>
 <li><code>nodes</code> - Specifies the list of Ceph nodes with node specifications. Each list item can define a Ceph node specification for a single node or a group of nodes specified by an explicit list, a label, or a combination of both. For details, see <a href="./#cephdeployment-nodes-parameters">Nodes parameters</a>.</li>
 <li><code>objectStorage</code> - Specifies the parameters for Object Storage, such as RADOS Gateway, the Ceph Object Storage, the RADOS Gateway Multisite configuration, and the Gateway API HTTPRoutes for public access to Object Storage. For details, see <a href="./#cephdeployment-object-storage-parameters">Object storage parameters</a>.</li>
 <li><code>rbdMirror</code> - Specifies the parameters for RBD mirroring. For details, see <a href="./#cephdeployment-rbd-mirroring-parameters">RBD Mirroring parameters</a>.</li>
@@ -4733,7 +4733,8 @@ of all Ceph daemons except Ceph OSD.</p>
 </li>
 <li>
 <p><code>runtimeCephConfig</code> - Optional. Ceph configuration options that Pelagia applies at runtime
-  using <code>ceph config set</code>, without restarting daemons. Keys are configuration sections, such as
+  using <code>ceph config set</code>, without restarting daemons. Options that are also set in <code>staticCephConfig</code>
+  take priority over the values set in this section. Keys are configuration sections, such as
   <code>global</code>, <code>osd</code>, or <code>client.rgw.&lt;storeName&gt;.a</code>. Each section contains option names and their values.
   Use this field for options that Ceph can change at runtime.</p>
 <p>Example usage:</p>
@@ -4752,7 +4753,7 @@ of all Ceph daemons except Ceph OSD.</p>
   daemon start. The structure is the same as for <code>runtimeCephConfig</code>.</p>
 <p>After a change, Pelagia restarts the affected daemons:</p>
 <ul>
-<li>Changes in <code>global</code> restart Ceph Monitors, Ceph Managers, Ceph Object Gateways, and Ceph MDS daemons.</li>
+<li>Changes in the <code>global</code> section restart Ceph Monitors, Ceph Managers, Ceph Object Gateways, and Ceph MDS daemons.</li>
 <li>Changes in <code>mon</code>, <code>mgr</code>, <code>mds</code>, or a Ceph Object Gateway section, such as
   <code>client.rgw.&lt;storeName&gt;.a</code>, restart the daemons of that type.</li>
 <li>Changes in a single-daemon section, such as <code>mon.a</code> or <code>osd.3</code>, do not trigger a restart.
@@ -4760,8 +4761,9 @@ of all Ceph daemons except Ceph OSD.</p>
   of that CephFS.</li>
 </ul>
 <p>Ceph OSDs are not restarted automatically. To restart them, set <code>osdRestartReason</code>.</p>
-<p>If the same option is set in both fields, the <code>staticCephConfig</code> value takes effect because
-the local <code>ceph.conf</code> has priority over the Ceph configuration database.</p>
+<p>If the same option is set in both <code>runtimeCephConfig</code> and <code>staticCephConfig</code> sections,
+the <code>staticCephConfig</code> value takes effect because the local <code>ceph.conf</code> has priority
+over the Ceph configuration database.</p>
 <p>Example usage:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">extraOpts</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">staticCephConfig</span><span class="p">:</span>
