@@ -102,10 +102,19 @@ func Daemon(daemonPort int, noRaw bool) error {
 	go diskDaemon.serveAPIServer(int32(daemonPort))
 	log.Info().Msgf("[node '%s'] running disk-daemon", diskDaemon.nodeName)
 	ticker := time.NewTicker(checkInterval)
+	currentDay := 0
 	for {
 		select {
-		case <-ticker.C:
+		case t := <-ticker.C:
+			if currentDay == 0 {
+				currentDay = t.Day()
+			}
 			diskDaemon.prepareReport()
+			if currentDay != t.Day() {
+				log.Info().Msgf("[node '%s'] running log rotation", diskDaemon.nodeName)
+				rotateLog()
+				currentDay = t.Day()
+			}
 		case <-diskDaemon.quit:
 			ticker.Stop()
 			return diskDaemon.criticalError
