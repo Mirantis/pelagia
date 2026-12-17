@@ -290,10 +290,14 @@ func (c *ManagedConfig) CinderVolumeDelete(name string, waiting bool) error {
 		if !waiting {
 			return true, nil
 		}
-		if err != nil && strings.Contains(stderr, fmt.Sprintf("No volume with a name or ID of '%s' exists.", name)) {
-			return true, nil
+		if err != nil {
+			if strings.Contains(stderr, fmt.Sprintf("No Volume found for %s", name)) {
+				return true, nil
+			}
+			TF.Log.Error().Err(err).Msgf("failed to remove volume %s", name)
+		} else {
+			TF.Log.Info().Msgf("'openstack volume delete %s' is not complete yet", name)
 		}
-		TF.Log.Info().Msgf("'openstack volume delete %s' is not complete yet", name)
 		return false, nil
 	})
 	if err != nil {
@@ -308,11 +312,14 @@ func (c *ManagedConfig) NovaServerDelete(name string, waiting bool) error {
 		if !waiting {
 			return true, nil
 		}
-		if err != nil && (strings.Contains(stderr, fmt.Sprintf("No server with a name or ID of '%s' exists.", name)) ||
-			strings.Contains(stderr, fmt.Sprintf("No Server found for %s", name))) {
-			return true, nil
+		if err != nil {
+			if strings.Contains(stderr, fmt.Sprintf("No Server found for %s", name)) {
+				return true, nil
+			}
+			TF.Log.Error().Err(err).Msgf("failed to remove server %s", name)
+		} else {
+			TF.Log.Info().Msgf("'openstack server delete %s' is not complete yet", name)
 		}
-		TF.Log.Info().Msgf("'openstack server delete %s' is not complete yet", name)
 		return false, nil
 	})
 	if err != nil {
@@ -328,10 +335,14 @@ func (c *ManagedConfig) GlanceImageDelete(name string, waiting bool) error {
 		if !waiting {
 			return true, nil
 		}
-		if err != nil && strings.Contains(stderr, fmt.Sprintf("No Image found for %s", name)) {
-			return true, nil
+		if err != nil {
+			if strings.Contains(stderr, fmt.Sprintf("No Image found for %s", name)) {
+				return true, nil
+			}
+			TF.Log.Error().Err(err).Msgf("failed to remove image %s", name)
+		} else {
+			TF.Log.Info().Msgf("'openstack image delete %s' is not complete yet", name)
 		}
-		TF.Log.Info().Msgf("'openstack image delete %s' is not complete yet", name)
 		return false, nil
 	})
 	if err != nil {
