@@ -433,7 +433,7 @@ func TestCheckDisks(t *testing.T) {
 			expectedCachedLvms:    lcmdiskdaemoninput.FoundLvmsFromNode1,
 			expectedCephVolumeLvm: map[string][]OsdVolumeLvmInfo{},
 			expectedCephVolumeRaw: map[string]OsdVolumeRawInfo{},
-			expectedError:         "daemon is failed to prepare ceph volumes lvm info report: failed to parse output for command 'ceph-volume lvm list --format json': unexpected end of JSON input",
+			expectedError:         "daemon is failed to prepare ceph volumes lvm info report: failed to parse output for command 'ceph-volume --log-level debug lvm list --format json': unexpected end of JSON input",
 		},
 		{
 			name:                  "check failed to update with ceph-volume raw error",
@@ -445,7 +445,7 @@ func TestCheckDisks(t *testing.T) {
 			expectedCachedLvms:    lcmdiskdaemoninput.FoundLvmsFromNode1,
 			expectedCephVolumeLvm: map[string][]OsdVolumeLvmInfo{},
 			expectedCephVolumeRaw: map[string]OsdVolumeRawInfo{},
-			expectedError:         "daemon is failed to prepare ceph volumes raw info report: failed to parse output for command 'ceph-volume raw list --format json': unexpected end of JSON input",
+			expectedError:         "daemon is failed to prepare ceph volumes raw info report: failed to parse output for command 'ceph-volume --log-level debug raw list --format json': unexpected end of JSON input",
 		},
 		{
 			name:                  "check has update full info no raw",
@@ -551,9 +551,9 @@ func TestCheckDisks(t *testing.T) {
 					return test.lvmLvsOutput, "", nil
 				} else if strings.HasPrefix(command, "pvscan --cache") {
 					return "", "", nil
-				} else if command == "ceph-volume lvm list --format json" {
+				} else if command == "ceph-volume --log-level debug lvm list --format json" {
 					return test.cephVolumeLvmOutput, "", nil
-				} else if command == "ceph-volume raw list --format json" {
+				} else if command == "ceph-volume --log-level debug raw list --format json" {
 					return test.cephVolumeRawOutput, "", nil
 				}
 				return "", "", errors.New("unknown command")

@@ -153,7 +153,7 @@ type OsdVolumeRawInfo struct {
 }
 
 func getCephVolumeLvmList() (map[string][]OsdVolumeLvmInfo, error) {
-	cmd := "ceph-volume lvm list --format json"
+	cmd := "ceph-volume --log-level debug lvm list --format json"
 	var cephVolumeLvm map[string][]OsdVolumeLvmInfo
 	stdOut, stdErr, err := runShellCmd(cmd)
 	if err != nil {
@@ -170,7 +170,7 @@ func getCephVolumeLvmList() (map[string][]OsdVolumeLvmInfo, error) {
 }
 
 func getCephVolumeRawList() (map[string]OsdVolumeRawInfo, error) {
-	cmd := "ceph-volume raw list --format json"
+	cmd := "ceph-volume --log-level debug raw list --format json"
 	var cephVolumeRaw map[string]OsdVolumeRawInfo
 	stdOut, stdErr, err := runShellCmd(cmd)
 	if err != nil {
@@ -184,6 +184,16 @@ func getCephVolumeRawList() (map[string]OsdVolumeRawInfo, error) {
 		return nil, errors.Wrapf(err, "failed to parse output for command '%s'", cmd)
 	}
 	return cephVolumeRaw, nil
+}
+
+func rotateLog() {
+	cmd := "logrotate -f /etc/logrotate.d/ceph"
+	_, stdErr, err := runShellCmd(cmd)
+	if err != nil {
+		if stdErr != "" {
+			log.Error().Msg(stdErr)
+		}
+	}
 }
 
 func execCmd(command string) (string, string, error) {

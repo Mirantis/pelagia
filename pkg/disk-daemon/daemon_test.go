@@ -134,9 +134,9 @@ func TestPrepareReport(t *testing.T) {
 					return test.lvmLvsOutput, "", nil
 				} else if strings.HasPrefix(command, "pvscan --cache") {
 					return "", "", nil
-				} else if command == "ceph-volume lvm list --format json" {
+				} else if command == "ceph-volume --log-level debug lvm list --format json" {
 					return test.cephVolumeOutput, "", nil
-				} else if command == "ceph-volume raw list --format json" {
+				} else if command == "ceph-volume --log-level debug raw list --format json" {
 					return "{}", "", nil
 				}
 				return "", "", errors.New("unknown command")
