@@ -221,7 +221,7 @@ func (c *cephDeploymentConfig) prepareVersionCheckDeployment(targetImage string)
 			c.log.Info().Msgf("restarting Ceph version check for image '%s'", targetImage)
 			lcmcommon.ShowObjectDiff(*c.log, checkDpl.Spec, versionDpl.Spec)
 			checkDpl.Spec = versionDpl.Spec
-			_, err = c.api.Kubeclientset.AppsV1().Deployments(c.lcmConfig.RookNamespace).Update(c.context, checkDpl, metav1.UpdateOptions{})
+			_, err = c.api.Kubeclientset.AppsV1().Deployments(versionDpl.Namespace).Update(c.context, checkDpl, metav1.UpdateOptions{})
 			if err != nil {
 				c.log.Error().Err(err).Msg("")
 				return errors.Wrapf(err, "failed to update '%s/%s' deployment", versionDpl.Namespace, versionDpl.Name)
