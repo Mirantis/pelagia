@@ -148,6 +148,9 @@ func addCreateReaction(fakeClient *gotesting.Fake, resource string, resourcesMap
 				if metaObj.GetNamespace() == createdObjMeta.GetNamespace() {
 					return true, nil, errors.Errorf("can't create resource %s with name %s: already exists", resource, createdObjMeta.GetName())
 				}
+				if createdObjMeta.GetNamespace() != action.GetNamespace() {
+					return true, nil, errors.New("namespace in creating object different from client namespace")
+				}
 			}
 		}
 		objs = append(objs, createdObj)
@@ -252,6 +255,9 @@ func addUpdateReaction(fakeClient *gotesting.Fake, resource string, resourcesMap
 			}
 			if metaObj.GetName() == updatedObjMeta.GetName() {
 				if metaObj.GetNamespace() == updatedObjMeta.GetNamespace() {
+					if updatedObjMeta.GetNamespace() != action.GetNamespace() {
+						return true, nil, errors.New("namespace in updating object different from client namespace")
+					}
 					if action.(gotesting.UpdateActionImpl).Subresource == "scale" {
 						objs[idx].(*appsv1.Deployment).Spec.Replicas = &updatedObj.(*autoscalingv1.Scale).Spec.Replicas
 					} else {
